@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daedalus Data Labs</title>
-<meta name="description" content="Daedalus Data Labs makes Meridian, which grades US-listed stocks and funds from 0 to 10 and publishes its method. In development: Agora, a social network open only to people with a verified US university address.">
+<meta name="description" content="Meridian grades stocks and funds. Daedalus Data Labs is also building Agora, a campus social network, and Sterling, an iPhone app for trading card vendors.">
 <meta property="og:title" content="Daedalus Data Labs">
-<meta property="og:description" content="Meridian grades US-listed stocks and funds from 0 to 10 and publishes its method. In development: Agora, a social network for people with a verified US university address.">
-<meta property="og:image" content="https://daedalusdatalabs.com/assets/og.png?v=6">
+<meta property="og:description" content="Meridian grades stocks and funds. Daedalus Data Labs is also building Agora, a campus social network, and Sterling, an iPhone app for trading card vendors.">
+<meta property="og:image" content="https://daedalusdatalabs.com/assets/og.png?v=8">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Daedalus Data Labs mark, an L and two Ds drawn as a labyrinth, beside the headline: We grade stocks. Next, a campus social network. daedalusdatalabs.com">
-<meta name="twitter:image:alt" content="The Daedalus Data Labs mark, an L and two Ds drawn as a labyrinth, beside the headline: We grade stocks. Next, a campus social network. daedalusdatalabs.com">
+<meta property="og:image:alt" content="Daedalus Data Labs. Apps for investors, students and card vendors. Meridian, Agora and Sterling.">
+<meta name="twitter:image:alt" content="Daedalus Data Labs. Apps for investors, students and card vendors. Meridian, Agora and Sterling.">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://daedalusdatalabs.com">
 <meta name="theme-color" content="#F4F3EF">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=8">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('daedalus-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
@@ -36,6 +36,7 @@
   <nav class="links" aria-label="Primary">
     <a href="#meridian">Meridian</a>
     <a href="#agora">Agora</a>
+    <a href="#sterling">Sterling</a>
     <a href="#contact">Contact</a>
     <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sun" cx="12" cy="12" r="4.5"/><path class="rays" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
@@ -50,8 +51,8 @@
       <svg class="hero-grid" viewBox="-21 -20 84 80"><defs><pattern id="grid" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4"/></pattern><radialGradient id="grid-fade"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="grid-mask"><rect x="-21" y="-20" width="84" height="80" fill="url(#grid-fade)"/></mask></defs><rect x="-21" y="-20" width="84" height="80" fill="url(#grid)" mask="url(#grid-mask)"/><path class="cut" d="M-6 -6L14 14M-.343 -6L19.657 14M9.172 26L31.172 48"/></svg>
       <svg class="hero-mark" viewBox="0 0 42 40"><g class="ink"><path class="part-l" d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40Z"/><path class="part-d" d="M25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36Z"/><path class="part-i" d="M8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"/></g></svg>
     </div>
-    <h1>We grade stocks. Next, a campus social network.</h1>
-    <p class="lede">Meridian grades US-listed stocks and funds from 0 to 10 and publishes how each grade is calculated. Agora, now in development, is a social network open only to people with a verified US university address, where each campus sees only its own posts.</p>
+    <h1>Apps for investors, students and card vendors.</h1>
+    <p class="lede">Meridian grades US-listed stocks and funds from 0 to 10. We’re building Agora to connect students on the same campus and Sterling to help vendors buy, sell and trade cards at shows.</p>
   </section>
 
   <section class="product meridian" id="meridian">
@@ -101,10 +102,42 @@
     </div>
   </section>
 
+  <section class="product sterling" id="sterling">
+    <div class="reveal product-copy">
+      <img class="product-icon" src="/assets/products/sterling.png?v=13" width="64" height="64" alt="">
+      <h2>Sterling</h2>
+      <p class="status">In development</p>
+      <p class="tagline">Track deals and inventory on your iPhone, even without a signal.</p>
+      <ol class="method">
+        <li><span>Scan an English Pokémon card or look it up by name, set or number.</span></li>
+        <li><span>Set your own prices or use suggestions from past deals.</span></li>
+        <li><span>Choose how much to offer in cash or trade credit. Sterling works out who pays the difference.</span></li>
+        <li><span>Save deals to your show ledger as you go. At closing time, check your cash drawer and see your profit.</span></li>
+      </ol>
+      <div class="actions">
+        <a class="button" href="/sterling/support">Sterling support</a>
+        <a class="text-link" href="/sterling/privacy">Privacy policy</a>
+      </div>
+    </div>
+    <figure class="reveal shot trade">
+      <div class="trade-demo">
+        <div class="trade-cards" aria-hidden="true"></div>
+        <h3>Example trade</h3>
+        <div class="trade-line">Customer’s cards <data id="customer-cards" value="12000">$120.00</data></div>
+        <label class="trade-line" for="trade-rate"><span id="rate-name">Trade rate</span> <strong id="rate-label">85%</strong></label>
+        <input type="range" id="trade-rate" aria-labelledby="rate-name" min="60" max="100" value="85" disabled>
+        <div class="trade-line">Trade credit <strong id="trade-credit">$102.00</strong></div>
+        <div class="trade-line">Your cards <data id="vendor-cards" value="10800">$108.00</data></div>
+        <output for="trade-rate" class="trade-balance"><span id="payer">Customer pays</span> <strong id="balance">$6.00</strong></output>
+      </div>
+      <figcaption>Adjust the trade rate to see who pays the difference.</figcaption>
+    </figure>
+  </section>
+
   <section class="closing">
     <div id="about">
       <h2>About</h2>
-      <p>Daedalus Data Labs builds and runs Meridian, and is building Agora. Both publish how they work: Meridian its grading method, and Agora, when it opens, the order of its feed. The name comes from Daedalus, the craftsman of Greek myth who built the labyrinth. The mark is drawn like one: an L and a D on the outside, with a second D inside, which spells DaeDaLus and Data Labs. Every stroke and every gap is the same width, and every cut is at 45 degrees.</p>
+      <p>Daedalus Data Labs runs Meridian and is building Agora and Sterling. We take our name from Daedalus, the craftsman who built the labyrinth in Greek myth. Our mark is a labyrinth of its own. An L and a D on the outside frame a second D, spelling out our initials. Every stroke and gap is the same width, and every cut is at 45 degrees.</p>
     </div>
     <div id="contact">
       <h2>Contact</h2>
@@ -121,6 +154,7 @@
   <nav class="foot-cols" aria-label="Footer">
     <div><h3>Meridian</h3><a href="https://meridian.daedalusdatalabs.com/terms">Terms</a><a href="https://meridian.daedalusdatalabs.com/privacy">Privacy</a></div>
     <div><h3>Agora</h3><a href="https://agoraoncampus.com/guidelines">Guidelines</a><a href="https://agoraoncampus.com/accessibility">Accessibility</a></div>
+    <div><h3>Sterling</h3><a href="/sterling/privacy">Privacy</a><a href="/sterling/support">Support</a></div>
     <div><h3>Company</h3><a href="mailto:contact@daedalusdatalabs.com">Email</a></div>
   </nav>
 </footer>
@@ -128,6 +162,22 @@
 (function(){
   var root=document.documentElement, btn=document.querySelector('.theme'), meta=document.querySelector('meta[name=theme-color]');
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Sterling applies the vendor's rate to the customer's cards, rounding to whole cents.
+  var rate=document.getElementById('trade-rate');
+  var customerCents=Number(document.getElementById('customer-cards').value);
+  var vendorCents=Number(document.getElementById('vendor-cards').value);
+  function dollars(cents){return '$'+(cents/100).toFixed(2)}
+  function updateTrade(){
+    var credit=Math.round(customerCents*rate.valueAsNumber/100), due=vendorCents-credit;
+    document.getElementById('rate-label').textContent=rate.value+'%';
+    rate.setAttribute('aria-valuetext',rate.value+'%');
+    document.getElementById('trade-credit').textContent=dollars(credit);
+    document.getElementById('payer').textContent=due>0?'Customer pays':due<0?'You pay':'Even trade';
+    document.getElementById('balance').textContent=dollars(Math.abs(due));
+  }
+  rate.disabled=false;
+  rate.addEventListener('input',updateTrade);
+  updateTrade();
   function apply(t){root.dataset.theme=t;var d=t==='dark';btn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');btn.title=btn.getAttribute('aria-label');meta.content=d?'#0B1526':'#F4F3EF';}
   apply(root.dataset.theme||'light');
   btn.addEventListener('click',function(){

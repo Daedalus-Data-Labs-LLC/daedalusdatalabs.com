@@ -5,7 +5,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 /* a direct link to #section lands below the pinned header (clicks glide there in script) */
-#meridian,#agora,#contact{scroll-margin-top:72px}
+.product,#contact{scroll-margin-top:72px}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;font-size:17px;transition:background-color .2s,color .2s}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
@@ -81,6 +81,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .button{display:inline-block;color:#fff;text-decoration:none;font-weight:500;padding:13px 22px;border-radius:999px;font-size:15px}
 .meridian .button{background:var(--bronze)}
 .agora .button{background:linear-gradient(100deg,var(--agora-a),var(--agora-b) 55%,var(--agora-c))}
+.sterling .button{background:#1E2A44}
+[data-theme=dark] .sterling .button{background:#C3CBD8;color:#0B0F16}
 .button:hover{filter:brightness(1.07)}
 .text-link{font-size:15px;font-weight:500;text-underline-offset:4px;text-decoration-thickness:1px}
 .shot{margin:0;position:relative}
@@ -95,6 +97,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .phone::before{content:"";position:absolute;inset:6% 4% 14%;z-index:-1;border-radius:40px;background:radial-gradient(60% 55% at 30% 30%,rgba(42,95,216,.35),transparent 70%),radial-gradient(55% 50% at 70% 45%,rgba(122,77,255,.32),transparent 70%),radial-gradient(50% 45% at 45% 80%,rgba(255,106,82,.28),transparent 70%);filter:blur(24px)}
 .phone img{width:min(300px,78%);border-radius:38px;border:8px solid #0B1526;box-shadow:var(--shadow);background:#fff}
 .phone figcaption{text-align:center}
+
+/* A working trade example in Sterling's navy and silver. */
+.trade{display:grid;justify-items:center;isolation:isolate;--accent:#1E2A44;--surface:#F3F4F7;--edge:#D3D9E2;--text:#121826;--detail:#5B6474}
+[data-theme=dark] .trade{--accent:#C3CBD8;--surface:#151B26;--edge:#354054;--text:#ECEEF1;--detail:#ADB7C8}
+.trade::before{content:"";position:absolute;inset:7% 5% 11%;z-index:-1;background:linear-gradient(140deg,#FFE091,#FF96CA 30%,#A490FF 54%,#7DB4FE 72%,#6FE3CA);opacity:.35;filter:blur(48px);border-radius:40%}
+.trade-demo{width:min(100%,332px);padding:26px 20px 20px;border:7px solid #0B1526;border-radius:38px;background:var(--surface);color:var(--text);box-shadow:0 0 0 1px #939CAC,var(--shadow);font-variant-numeric:tabular-nums}
+.trade-cards{height:140px;background:url(/assets/products/sterling-trade.svg) center / contain no-repeat}
+.trade-demo h3{font-size:24px;letter-spacing:-.035em;margin:8px 0 16px}
+.trade-line{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--detail);padding:11px 0;border-top:1px solid var(--edge);font-size:15px}
+.trade-line :is(strong,data){font-weight:600;color:var(--text)}
+.trade-demo label{padding-bottom:0}
+#trade-rate{width:100%;height:44px;display:block;margin:0 0 4px;cursor:pointer;accent-color:var(--accent)}
+#trade-rate:disabled,html:not(.js) .trade figcaption{display:none}
+html:not(.js) .trade-demo label{padding-bottom:11px}
+#trade-rate:focus-visible{outline-color:var(--accent)}
+.trade-balance{display:block;border-radius:16px;padding:16px;background:#1E2A44;color:#D3D9E2;font-size:15px;margin-top:8px}
+.trade-balance strong{display:block;font-size:36px;letter-spacing:-.04em;line-height:1.2;color:white}
+.trade figcaption{text-align:center;text-wrap:balance}
 
 /* Closing */
 .closing{display:grid;grid-template-columns:3fr 2fr;gap:64px;padding:80px 0 96px;border-top:1px solid var(--line)}
@@ -111,7 +131,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 .foot-cols a:hover{color:var(--ink)}
 
 @media (max-width:900px){
-.product,.product.agora,.closing{grid-template-columns:1fr}
+.product,.product.agora,.closing{grid-template-columns:minmax(0,1fr)}
 .hero{min-height:0;padding:48px 0 64px}
 .hero-art,.hero-mark{width:84px;height:80px}
 .hero-art{margin-bottom:28px}
@@ -122,20 +142,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;ba
 }
 @media (max-width:640px){
 .nav,main,.foot{padding-left:16px;padding-right:16px}
-.nav{padding-top:10px;padding-bottom:10px}
-.links{gap:14px}
+.nav{gap:12px;padding-block:6px}
+.brand,.links a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.theme{width:44px;height:44px}
+.links{flex-wrap:wrap;gap:0 14px}
+.nav .links a::after{bottom:2px}
 .links a[href="#contact"]{display:none}
-.doc-nav{gap:12px;padding-block:6px}
-.doc-nav .brand,.doc-nav .links a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
-.doc-nav .theme{width:44px;height:44px}
-.doc-nav .links{flex-wrap:wrap;row-gap:0}
 .lede{font-size:18px}
 .browser{padding:14px 14px 12px;border-radius:16px}
 .foot-cols{gap:32px}
 }
 @media (max-width:460px){
-.doc-nav .brand-name{display:none}
-.doc-nav .links{flex:1;justify-content:space-between;column-gap:8px}
+.brand-name{display:none}
+.links{flex:1;justify-content:space-between;column-gap:8px}
 }
 
 
