@@ -45,23 +45,38 @@
     link,
     target: document.querySelector(link.hash).closest('section')
   }));
+  const contact = document.getElementById('contact');
+  let contactScrollY = null;
+
   function currentSection() {
     // A tall screen can show the next product below a selected section, or
     // leave several anchors at the same final scroll position.
     const atBottom = scrollY + root.clientHeight >= root.scrollHeight - 1;
     const selected = links.find(({ link }) => link.hash === location.hash);
+    const top = Math.max(0, header.getBoundingClientRect().bottom);
     if (selected) {
-      const top = Math.max(0, header.getBoundingClientRect().bottom);
       const gap = selected.target.getBoundingClientRect().top - top;
       // Allow for scroll-padding and fractional CSS pixels at the sticky header.
       if (gap >= -1 && (gap <= 3 || atBottom)) return selected;
+
+      // A browser toolbar can move the scroll limit after a jump to Contact.
+      // Keep the visible address selected until scrolling back to the last
+      // product. On tall screens both links may have landed at the same offset.
+      if (selected.link.hash === '#contact' && gap > 3) {
+        const visible = contact.getBoundingClientRect().bottom <= root.clientHeight;
+        const product = selected.target.previousElementSibling;
+        if (visible && (scrollY === contactScrollY || product.getBoundingClientRect().top < top - 1)) return selected;
+      }
     }
     if (atBottom) return links[links.length - 1];
 
     const middle = innerHeight * 0.45;
     return links.find(({ target }) => {
       const rect = target.getBoundingClientRect();
-      return rect.top <= middle && rect.bottom > middle;
+      // A short product can fit entirely above the tracking point on a tall
+      // screen. Don't skip it while its midpoint is still below the header.
+      const halfway = rect.top + rect.height / 2;
+      return rect.top <= middle && (rect.bottom > middle || halfway > top);
     });
   }
 
@@ -69,6 +84,7 @@
     header.classList.toggle('stuck', scrollY > 2);
     if (!links.length) return;
     const current = currentSection();
+    contactScrollY = current?.link.hash === '#contact' ? scrollY : null;
     for (const { link } of links) {
       if (link === current?.link) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
