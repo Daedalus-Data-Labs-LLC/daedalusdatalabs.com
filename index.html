@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=8">
+<link rel="stylesheet" href="/assets/site.css?v=9">
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('daedalus-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
@@ -38,10 +38,10 @@
     <a href="#agora">Agora</a>
     <a href="#sterling">Sterling</a>
     <a href="#contact">Contact</a>
-    <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sun" cx="12" cy="12" r="4.5"/><path class="rays" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
-    </button>
   </nav>
+  <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sun" cx="12" cy="12" r="4.5"/><path class="rays" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+  </button>
 </header>
 
 <main>
@@ -141,7 +141,7 @@
     </div>
     <div id="contact">
       <h2>Contact</h2>
-      <p><a href="mailto:contact@daedalusdatalabs.com">contact@daedalusdatalabs.com</a></p>
+      <p><a href="mailto:contact@daedalusdatalabs.com">contact@<wbr>daedalusdatalabs.com</a></p>
     </div>
   </section>
 </main>
@@ -194,6 +194,10 @@
   });
   // pinned header: content fades beneath it once the page has scrolled
   var nav=document.querySelector('.nav');
+  // Keep native fragment links below the header when the navigation wraps.
+  function sizeNav(){root.style.setProperty('--nav-height',nav.offsetHeight+'px')}
+  sizeNav();
+  if('ResizeObserver' in window)new ResizeObserver(sizeNav).observe(nav);
   function stuck(){nav.classList.toggle('stuck',scrollY>2)}
   addEventListener('scroll',stuck,{passive:true}); stuck();
   // in-page links glide to their section and stop just below the pinned header
