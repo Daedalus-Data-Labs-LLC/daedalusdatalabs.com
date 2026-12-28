@@ -1,6 +1,17 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // Firefox can resolve a section link while the tab is still 0 × 0.
+  // Restore it once, after the header and sections have their real dimensions.
+  if (location.hash && (!innerWidth || !innerHeight)) {
+    const hash = location.hash;
+    window.addEventListener('resize', function restoreSection() {
+      if (!innerWidth || !innerHeight) return;
+      window.removeEventListener('resize', restoreSection);
+      if (location.hash === hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    });
+  }
+
   // The poster and all product content are usable before the first frame arrives.
   function intro() {
     const film = document.querySelector('.film video');

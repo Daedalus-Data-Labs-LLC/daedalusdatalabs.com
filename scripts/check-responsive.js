@@ -219,6 +219,28 @@ async function checkIntroStartup(browser, serve) {
   assert.match(await frame.locator('.stage').evaluate((el) => getComputedStyle(el).backgroundImage), /emblem\.webp/);
   await frame.locator('.replay').click();
   assert.equal(await visibility(), 'visible', 'Replay did not show the video');
+
+  // An anchor resolved in a zero-size tab can be thousands of pixels off after reflow.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const id of ['meridian', 'agora', 'sterling', 'contact']) {
+    await page.setContent(`<iframe width="0" height="0" src="https://site.test/#${id}"></iframe>`);
+    const linked = page.frames()[1];
+    await linked.evaluate(() => document.fonts.ready);
+    // Reproduce Firefox's saved offset even in browsers that defer anchor navigation.
+    await linked.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.locator('iframe').evaluate((el) => {
+      el.width = 980;
+      el.height = 1153;
+    });
+    await linked.waitForFunction(() => innerWidth === 980);
+    await linked.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const result = await linked.evaluate((target) => {
+      const rect = document.getElementById(target).getBoundingClientRect();
+      const bottom = document.querySelector('header').getBoundingClientRect().bottom;
+      return [document.querySelector('.links a[aria-current]')?.hash, rect.top >= bottom - 1 && rect.top < innerHeight];
+    }, id);
+    assert.deepEqual(result, ['#' + id, true], 'Cold link to ' + id);
+  }
   await page.close();
 }
 
