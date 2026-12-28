@@ -189,9 +189,7 @@ p {
   transform-origin: left;
   transition: transform 0.32s var(--ease);
 }
-.links a:hover::after,
-.links a[aria-current]::after,
-.more:hover::after {
+.links a[aria-current]::after {
   transform: scaleX(1);
 }
 .contact-link {
@@ -200,8 +198,7 @@ p {
   border-radius: 40px;
   padding: 0 20px;
 }
-.contact-link:hover,
-.theme:hover {
+.contact-link[aria-current] {
   background: var(--ink);
   color: var(--ground);
 }
@@ -243,9 +240,21 @@ p {
   stroke-width: 1.6;
   transition: transform 0.32s var(--ease);
 }
-.contact-link:hover .arrow,
-.more:hover .arrow {
-  transform: translate(2px, -2px);
+/* A tap can leave :hover on the previous link while the user scrolls. */
+@media (hover: hover) {
+  .links a:hover::after,
+  .more:hover::after {
+    transform: scaleX(1);
+  }
+  .contact-link:hover,
+  .theme:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
+  .contact-link:hover .arrow,
+  .more:hover .arrow {
+    transform: translate(2px, -2px);
+  }
 }
 .more {
   gap: 12px;

@@ -51,6 +51,43 @@ async function inspectLayout() {
   return problems;
 }
 
+async function checkContactNavigation(page) {
+  const current = page.locator('.links a[aria-current="location"]');
+  async function expectSection(hash) {
+    // Let the browser deliver the scroll event after following a fragment.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const { width, height } = page.viewportSize();
+    const hashes = await current.evaluateAll((links) => links.map((link) => link.hash));
+    assert.deepEqual(hashes, [hash], `Current section at ${width} × ${height}`);
+  }
+
+  const contact = page.locator('.contact-link');
+  for (const [width, height] of [[912, 1368], [1024, 1366], [820, 1180], [1180, 820]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('https://site.test/');
+    await page.evaluate(() => document.fonts.ready);
+    const idle = await contact.evaluate((link) => getComputedStyle(link).backgroundColor);
+    await contact.tap();
+    await expectSection('#contact');
+    assert.notEqual(await contact.evaluate((link) => getComputedStyle(link).backgroundColor), idle);
+    // Manual scrolling does not update the URL fragment.
+    await page.locator('#sterling').evaluate((section) => section.scrollIntoView());
+    await expectSection('#sterling');
+    assert.equal(await contact.evaluate((link) => getComputedStyle(link).backgroundColor), idle);
+  }
+
+  // On a tall display both links can land at the very same scroll offset.
+  await page.setViewportSize({ width: 1080, height: 1920 });
+  await page.locator('.links a[href="#agora"]').tap();
+  await expectSection('#agora');
+  await contact.tap();
+  await expectSection('#contact');
+  await page.locator('.links a[href="#sterling"]').tap();
+  await expectSection('#sterling');
+  await contact.tap();
+  await expectSection('#contact');
+}
+
 async function check() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -59,14 +96,20 @@ async function check() {
   try {
     for (const fonts of ['local', 'fallback']) {
       // Isolate the font cache so a previous navigation cannot satisfy a blocked request.
-      const page = await browser.newPage({ reducedMotion: 'reduce' });
-      await page.route('**/*', (route) => {
+      const serve = (route) => {
         const url = new URL(route.request().url());
         if (url.origin !== 'https://site.test') return route.abort();
         if (fonts === 'fallback' && route.request().resourceType() === 'font') return route.abort();
         const file = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
         return route.fulfill({ path: path.join(__dirname, '..', file) });
-      });
+      };
+      const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });
+      await touch.route('**/*', serve);
+      await checkContactNavigation(touch);
+      await touch.close();
+
+      const page = await browser.newPage({ reducedMotion: 'reduce' });
+      await page.route('**/*', serve);
       for (const route of pages) {
         for (const width of widths) {
           await page.setViewportSize({ width, height: 740 });
