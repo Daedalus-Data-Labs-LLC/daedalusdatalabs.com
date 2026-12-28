@@ -142,7 +142,10 @@ p {
 }
 .nav.stuck,
 .doc-nav {
-  box-shadow: 0 1px var(--rule);
+  /* Cover a single exposed row above the header at fractional scroll offsets. */
+  box-shadow:
+    0 -1px var(--ground),
+    0 1px var(--rule);
 }
 .masthead,
 .links,
