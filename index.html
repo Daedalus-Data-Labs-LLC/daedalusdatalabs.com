@@ -55,18 +55,58 @@
       }
       // A tablet tab can still be 0 × 0 here. Decode just its matching still alongside the CSS.
       if (touchHome && window === window.top && !document.hidden && screen.width >= 761) {
+        const root = document.documentElement;
+        const theme = root.dataset.theme;
+        const url = theme === 'dark' ? '/assets/studio/emblem-dark.webp' : '/assets/studio/emblem.webp';
         const still = new Image();
         still.fetchPriority = 'high';
         still.decoding = 'sync';
-        still.src =
-          document.documentElement.dataset.theme === 'dark'
-            ? '/assets/studio/emblem-dark.webp'
-            : '/assets/studio/emblem.webp';
+
+        // Firefox can paint before the HTTP cache hands the still to the decoder.
+        // Reuse a single copy for the UTC day, even in the tablet's desktop mode.
+        function cachedStill() {
+          const key = 'daedalus-emblem';
+          const prefix = `${url}/${Math.floor(Date.now() / 86400000)}/`;
+          const entry = localStorage.getItem(key);
+          const data = entry?.startsWith(prefix) && entry.slice(prefix.length);
+          if (data && data.length <= 110000 && /^UklGR[A-Za-z0-9+/]+={0,2}$/.test(data)) {
+            const property = '--emblem-' + theme;
+            const src = 'data:image/webp;base64,' + data;
+            root.style.setProperty(property, `url("${src}")`);
+            still.onerror = () => {
+              root.style.removeProperty(property);
+              try {
+                localStorage.removeItem(key);
+              } catch {}
+            };
+            return src;
+          }
+
+          if (entry) localStorage.removeItem(key);
+          // Only copy an already downloaded image. A cache miss must never start another transfer.
+          window.addEventListener('load', async () => {
+            if (!still.naturalWidth || root.dataset.theme !== theme) return;
+            try {
+              const response = await fetch(url, { mode: 'same-origin', cache: 'only-if-cached' });
+              if (!response.ok || response.headers.get('content-type') !== 'image/webp') return;
+              const bytes = await response.bytes();
+              if (bytes.length && bytes.length <= 80000) localStorage.setItem(key, prefix + bytes.toBase64());
+            } catch {}
+          });
+        }
+
+        let saved;
+        if (navigator.userAgent.includes('Firefox/') && Uint8Array.prototype.toBase64) {
+          try {
+            saved = cachedStill();
+          } catch {}
+        }
+        still.src = saved || url;
         still.decode?.().catch(() => {});
       }
     </script>
     <link rel="stylesheet" href="/assets/site.css?v=12" />
-    <link rel="stylesheet" href="/assets/home.css?v=17" />
+    <link rel="stylesheet" href="/assets/home.css?v=18" />
     <script>
       // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
       if (document.documentElement.dataset.startup) {

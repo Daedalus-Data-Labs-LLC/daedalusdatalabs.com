@@ -25,6 +25,12 @@ Netlify uses `_headers` to let browsers reuse the homepage styles, scripts, font
 one day. HTML still revalidates on each visit. When changing a cached asset, bump its version
 in every URL that references it, including those on the Sterling pages for shared files.
 
+On Firefox touch tablets, a return visit can decode the original WebP directly from local
+storage. After page load, a cache-only read saves at most one still in `daedalus-emblem`.
+The image URL and UTC day must both match. The next eligible visit discards a stale entry.
+If storage is blocked or decoding fails, the CSS uses the normal image URL. When replacing
+a still, update its URL in both `index.html` and `assets/home.css`.
+
 ## Responsive layout checks
 
 With Node.js, Playwright and Chromium installed, run `node scripts/check-responsive.js`.
