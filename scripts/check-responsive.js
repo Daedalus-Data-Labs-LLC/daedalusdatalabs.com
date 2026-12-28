@@ -14,6 +14,11 @@ async function inspectLayout() {
   const problems = [];
   const rate = document.querySelector('#trade-rate');
   if (rate) {
+    if (matchMedia('(max-width: 760px)').matches) {
+      const heading = document.querySelector('.hero h1').getBoundingClientRect();
+      const film = document.querySelector('.hero .film').getBoundingClientRect();
+      if (film.top < heading.bottom) problems.push('artwork before the phone heading');
+    }
     rate.value = '60'; // Largest balance in the example
     rate.dispatchEvent(new Event('input'));
     // Check the longest metric and the contents usually folded into details.
@@ -485,6 +490,66 @@ async function checkIntroStartup(browser, serve) {
     assert.deepEqual(clipped, [], `Content clipped at ${width} × ${height}`);
   }
   await page.close();
+
+  // A visible stage can still be completely empty until Firefox decodes its background.
+  // Compare the actual silhouette with and without the still, before any playback.
+  for (const theme of ['light', 'dark']) {
+    const tablet = await browser.newPage({
+      viewport: { width: 1180, height: 626 },
+      hasTouch: true,
+      reducedMotion: 'reduce'
+    });
+    await tablet.addInitScript(pauseFrames);
+    await tablet.addInitScript((value) => localStorage.setItem('daedalus-theme', value), theme);
+    let allowStill;
+    const waiting = new Promise((resolve) => {
+      allowStill = resolve;
+    });
+    const still = theme === 'dark' ? 'emblem-dark.webp' : 'emblem.webp';
+    await tablet.route('**/*', async (route) => {
+      if (route.request().url().includes('/studio/emblem')) await waiting;
+      return serve(route);
+    });
+    await Promise.all([
+      tablet.waitForRequest('**/studio/' + still, { timeout: 3000 }),
+      tablet.goto('https://site.test/', { waitUntil: 'domcontentloaded' })
+    ]);
+    assert.ok(await tablet.locator('h1').evaluate(shown));
+    assert.equal(await tablet.locator('video').getAttribute('src'), null);
+    const { x, y, width } = await tablet.locator('.stage').boundingBox();
+    const clip = { x: x + width * 0.1, y: y + width * 0.2, width: width * 0.8, height: width * 0.6 };
+    const capture = async () => (await tablet.screenshot({ clip })).toString('base64');
+    const early = await capture();
+    const response = tablet.waitForResponse('**/studio/' + still, { timeout: 3000 });
+    allowStill();
+    assert.ok((await response).ok());
+    await tablet.waitForLoadState('load');
+    const settled = await capture();
+    // Firefox may release the composited layer between playback and repainting the still.
+    await tablet.locator('.stage').evaluate((stage) => (stage.style.visibility = 'hidden'));
+    const missing = await capture();
+    const { ink, earlyDiff, missingDiff } = await tablet.evaluate(async (pictures) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 100;
+      const context = canvas.getContext('2d');
+      async function silhouette(url) {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + url;
+        await image.decode();
+        context.drawImage(image, 0, 0, 100, 100);
+        const rgba = context.getImageData(0, 0, 100, 100).data;
+        // Both palettes have strong contrast in the green channel. Ignore lighting and fine texture.
+        return Array.from({ length: 10000 }, (_, i) => rgba[i * 4 + 1] < 128);
+      }
+      const [before, after, lost] = await Promise.all(pictures.map(silhouette));
+      const difference = (pixels) => pixels.filter((p, i) => p !== after[i]).length;
+      return { ink: after.filter(Boolean).length, earlyDiff: difference(before), missingDiff: difference(lost) };
+    }, [early, settled, missing]);
+    assert.ok(ink > 1500 && ink < 8500, `Empty ${theme} artwork after loading the still`);
+    assert.ok(earlyDiff < 1000, `Missing or mismatched ${theme} emblem before decode (${earlyDiff}/10000)`);
+    assert.ok(missingDiff < 1000, `Lost ${theme} emblem with the video layer hidden (${missingDiff}/10000)`);
+    await tablet.close();
+  }
 
   // Firefox can show the unstyled mark at full viewport width if the parser
   // reaches the body while the shared stylesheet is still in flight.
