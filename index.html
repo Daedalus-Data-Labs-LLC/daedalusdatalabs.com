@@ -218,9 +218,6 @@
                       <stop offset=".45" stop-color="#e4bd7d" />
                       <stop offset="1" stop-color="#955f20" />
                     </linearGradient>
-                    <filter id="glimpse" x="-.2" y="-.2" width="1.4" height="1.4">
-                      <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#6b400e" flood-opacity=".3" />
-                    </filter>
                   </defs>
                   <circle cx="200" cy="200" r="189" stroke="#beaa88" stroke-width=".55" />
                   <circle cx="200" cy="200" r="130" stroke="#cfc7b5" stroke-width=".75" />
@@ -269,7 +266,8 @@
                     pathLength="100"
                     stroke-dasharray="92 100"
                   />
-                  <g class="hand" filter="url(#glimpse)" transform="rotate(113.4 200 200)">
+                  <g class="hand" transform="rotate(113.4 200 200)">
+                    <path fill="#6b400e" fill-opacity=".18" d="M200 17.5 207.5 44 200 71l-7.5-27Z" />
                     <path fill="#76440f" d="m200 16 6.5 26L200 68l-6.5-26Z" />
                     <path fill="#e5b969" d="M200 16v52l-6.5-26Z" />
                     <circle r="5" cx="200" cy="54" fill="#f8f1e3" stroke="#89501b" stroke-width="2" />

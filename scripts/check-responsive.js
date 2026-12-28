@@ -171,6 +171,9 @@ async function checkIntroStartup(browser, serve) {
   await video.waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await video.getAttribute('src'), '/assets/studio/emblem.mp4');
   assert.ok(await frame.locator('#meridian').isVisible(), 'Product content did not appear on startup');
+  // Firefox WebRender failed to compile the SVG drop shadow on Android tablets.
+  const handFilter = await frame.locator('.gauge .hand').evaluate((hand) => getComputedStyle(hand).filter);
+  assert.equal(handFilter, 'none', 'Keep the dial pointer shadow in the SVG geometry');
   for (const width of [768, 820, 900, 980, 981, 1024, 1180]) {
     await page.locator('iframe').evaluate((el, w) => (el.width = w), width);
     const gap = await frame.evaluate(() => {

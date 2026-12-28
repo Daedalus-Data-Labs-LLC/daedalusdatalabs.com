@@ -1,46 +1,31 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Firefox on Android can load a visible tab before it has a viewport.
-  function whenVisible(start) {
-    const root = document.documentElement;
-    const cold = !innerWidth || !innerHeight;
-    if (!cold && !document.hidden) return start();
-    if (cold) root.dataset.startup = 'pending';
-
-    function ready() {
-      if (document.hidden || !innerWidth || !innerHeight) return;
-      window.removeEventListener('resize', ready);
-      document.removeEventListener('visibilitychange', ready);
-      if (!cold) return start();
-
-      // Give the browser a frame for the heading and links before drawing the effects.
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          root.dataset.startup = 'ready';
-          start();
-        });
-      });
-    }
-
-    window.addEventListener('resize', ready);
-    document.addEventListener('visibilitychange', ready);
-    ready();
-  }
-
+  // The poster and all product content are usable before the first frame arrives.
   function intro() {
     const film = document.querySelector('.film video');
     const button = document.querySelector('.replay');
     if (!film.canPlayType('video/mp4')) return;
-    let autoplay = false;
 
     function label(text) {
       button.querySelector('span').textContent = text;
       button.setAttribute('aria-label', text + ' the Daedalus animation');
     }
 
+    function cancelAutoplay() {
+      window.removeEventListener('resize', autoplay);
+      document.removeEventListener('visibilitychange', autoplay);
+    }
+
+    function autoplay() {
+      // Firefox can load a tab at 0 × 0 while the browser is still starting.
+      if (document.hidden || !innerWidth || !innerHeight) return;
+      cancelAutoplay();
+      if ((!location.hash || location.hash === '#top') && !navigator.connection?.saveData) play();
+    }
+
     function reset() {
-      autoplay = false;
+      cancelAutoplay();
       film.pause();
       film.classList.remove('playing');
       film.removeAttribute('src');
@@ -56,7 +41,7 @@
     }
 
     button.addEventListener('click', () => {
-      autoplay = false;
+      cancelAutoplay();
       if (film.paused) play();
       else film.pause();
     });
@@ -79,13 +64,9 @@
     document.addEventListener('themechange', reset);
     reduced.addEventListener('change', reset);
     reset();
-    const atTop = () => !location.hash || location.hash === '#top';
-    if (atTop()) {
-      autoplay = !reduced.matches && !navigator.connection?.saveData;
-      whenVisible(() => {
-        if (autoplay && atTop() && !document.hidden && scrollY === 0) play();
-      });
-    }
+    window.addEventListener('resize', autoplay);
+    document.addEventListener('visibilitychange', autoplay);
+    autoplay();
   }
 
   function trade() {
