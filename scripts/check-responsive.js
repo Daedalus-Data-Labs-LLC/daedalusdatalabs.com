@@ -148,6 +148,45 @@ async function checkInitialWidth(browser, serve) {
   await page.close();
 }
 
+async function checkIntroStartup(browser, serve) {
+  const page = await browser.newPage({ viewport: { width: 820, height: 1180 } });
+  await page.route('**/*', serve);
+  // Drive the media events without requiring an H.264 decoder in the test browser.
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.canPlayType = () => 'probably';
+    HTMLMediaElement.prototype.play = async function () {
+      this.dispatchEvent(new Event('playing'));
+    };
+  });
+  await page.setContent('<iframe width="0" height="0" src="https://site.test/"></iframe>');
+  const frame = page.frames()[1];
+  const video = frame.locator('.film video');
+  const visibility = () => video.evaluate((el) => getComputedStyle(el).visibility);
+  assert.deepEqual(await frame.evaluate(() => [innerWidth, innerHeight]), [0, 0]);
+  assert.equal(await video.getAttribute('src'), null, 'Intro started without a viewport');
+  await page.locator('iframe').evaluate((el) => {
+    el.width = 820;
+    el.height = 1180;
+  });
+  await video.waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await video.getAttribute('src'), '/assets/studio/emblem.mp4');
+  assert.ok(await frame.locator('#meridian').isVisible(), 'Product content did not appear on startup');
+  for (const width of [768, 820, 900, 980, 981, 1024, 1180]) {
+    await page.locator('iframe').evaluate((el, w) => (el.width = w), width);
+    const gap = await frame.evaluate(() => {
+      const text = document.querySelector('.hero .intro p').getBoundingClientRect();
+      return document.querySelector('.film').getBoundingClientRect().left - text.right;
+    });
+    assert.ok(gap >= -0.5, 'Intro text overlaps the moving emblem at ' + width);
+  }
+  await video.dispatchEvent('ended');
+  assert.equal(await visibility(), 'hidden', 'The last video frame still covers the emblem');
+  assert.match(await frame.locator('.stage').evaluate((el) => getComputedStyle(el).backgroundImage), /emblem\.webp/);
+  await frame.locator('.replay').click();
+  assert.equal(await visibility(), 'visible', 'Replay did not show the video');
+  await page.close();
+}
+
 async function check() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -163,7 +202,10 @@ async function check() {
         const file = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
         return route.fulfill({ path: path.join(__dirname, '..', file) });
       };
-      if (fonts === 'local') await checkInitialWidth(browser, serve);
+      if (fonts === 'local') {
+        await checkInitialWidth(browser, serve);
+        await checkIntroStartup(browser, serve);
+      }
       const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });
       await touch.route('**/*', serve);
       await checkContactNavigation(touch);

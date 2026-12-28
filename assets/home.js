@@ -1,11 +1,38 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // The poster and all product content are usable before the first frame arrives.
+  // Firefox on Android can load a visible tab before it has a viewport.
+  function whenVisible(start) {
+    const root = document.documentElement;
+    const cold = !innerWidth || !innerHeight;
+    if (!cold && !document.hidden) return start();
+    if (cold) root.dataset.startup = 'pending';
+
+    function ready() {
+      if (document.hidden || !innerWidth || !innerHeight) return;
+      window.removeEventListener('resize', ready);
+      document.removeEventListener('visibilitychange', ready);
+      if (!cold) return start();
+
+      // Give the browser a frame for the heading and links before drawing the effects.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.dataset.startup = 'ready';
+          start();
+        });
+      });
+    }
+
+    window.addEventListener('resize', ready);
+    document.addEventListener('visibilitychange', ready);
+    ready();
+  }
+
   function intro() {
     const film = document.querySelector('.film video');
     const button = document.querySelector('.replay');
     if (!film.canPlayType('video/mp4')) return;
+    let autoplay = false;
 
     function label(text) {
       button.querySelector('span').textContent = text;
@@ -13,6 +40,7 @@
     }
 
     function reset() {
+      autoplay = false;
       film.pause();
       film.classList.remove('playing');
       film.removeAttribute('src');
@@ -28,6 +56,7 @@
     }
 
     button.addEventListener('click', () => {
+      autoplay = false;
       if (film.paused) play();
       else film.pause();
     });
@@ -38,7 +67,11 @@
     film.addEventListener('pause', () => {
       if (film.hasAttribute('src')) label(film.ended ? 'Replay' : 'Resume');
     });
-    film.addEventListener('ended', () => label('Replay'));
+    film.addEventListener('ended', () => {
+      // Return to the matching still even if Android releases the last video frame.
+      film.classList.remove('playing');
+      label('Replay');
+    });
     film.addEventListener('error', () => {
       button.hidden = true;
       film.classList.remove('playing');
@@ -46,7 +79,13 @@
     document.addEventListener('themechange', reset);
     reduced.addEventListener('change', reset);
     reset();
-    if ((!location.hash || location.hash === '#top') && !navigator.connection?.saveData) play();
+    const atTop = () => !location.hash || location.hash === '#top';
+    if (atTop()) {
+      autoplay = !reduced.matches && !navigator.connection?.saveData;
+      whenVisible(() => {
+        if (autoplay && atTop() && !document.hidden && scrollY === 0) play();
+      });
+    }
   }
 
   function trade() {

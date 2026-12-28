@@ -1,3 +1,18 @@
+/* Keep the introduction readable from the first frame of a zero-size launch. */
+html[data-startup] .intro > * {
+  animation: none;
+}
+html[data-startup='pending'] .hero,
+html[data-startup='pending'] .film::before {
+  background-image: none;
+}
+@media screen {
+  /* Reserve the space and keep direct links usable while the introduction paints. */
+  html[data-startup='pending'] .product:not(:target) {
+    visibility: hidden;
+  }
+}
+
 /* Studio introduction */
 .hero .intro {
   container: intro / inline-size;
@@ -749,6 +764,13 @@ input[type='range']::-moz-range-thumb {
 #about p {
   color: var(--muted);
   max-width: 52ch;
+}
+/* The moving parts of the emblem reach farther left than the still image. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .hero .intro p {
+    width: 33vw;
+    text-wrap: balance;
+  }
 }
 @media (min-width: 761px) and (min-aspect-ratio: 19/10) {
   .hero .film {
