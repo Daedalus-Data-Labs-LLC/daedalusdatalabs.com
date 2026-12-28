@@ -6,7 +6,7 @@
     <title>Sterling privacy policy | Daedalus Data Labs</title>
     <meta
       name="description"
-      content="How the Sterling iPhone app handles your information: no account, no tracking, and your records stay on your phone."
+      content="What Sterling saves on your iPhone, how online accounts, Stripe payments and guest receipts work, and how to request account deletion."
     />
     <meta name="theme-color" content="#F4F3EF" />
     <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
@@ -67,68 +67,141 @@
         </div>
       </div>
       <h1>Sterling privacy policy</h1>
-      <p class="meta">Last updated December 14, 2026</p>
+      <p class="meta">Last updated <time datetime="2026-12-28">December 28, 2026</time></p>
 
       <p>
-        Sterling is an iPhone app made by Daedalus Data Labs, LLC ("we", "us"). This policy explains what
-        information the app handles and what happens to it. The short version: Sterling has no account, doesn't
-        track you, and keeps your records on your phone.
-      </p>
-
-      <h2>What stays on your phone</h2>
-      <p>
-        Everything you enter in Sterling is saved only on your iPhone, in the app's own storage. That includes
-        your shows, cash drawer counts, deals, expenses, stock, the prices you type and your buy, sell and trade
-        percents. We can't see any of it, and the app doesn't send it to us or to anyone else.
+        Daedalus Data Labs, LLC makes Sterling. You can scan cards, set prices and keep your ledger and stock on
+        your iPhone without an account. This policy also covers optional online checkout, including receipts you
+        open in a browser without installing Sterling.
       </p>
       <p>
-        Sterling also saves an automatic copy of your records on your phone once a day and keeps the last seven.
-        Like the rest of the app's storage, these copies are included in your phone's own iCloud or computer
-        backup if you have that turned on. That backup is handled by Apple under your Apple account, not by us.
+        <strong>Live payments are off.</strong> Sterling currently uses Stripe’s test environment. Test payments
+        move no money and leave your ledger and stock unchanged. We store test accounts, deals and receipts
+        online. Use only test payment details.
+      </p>
+      <nav aria-label="On this page">
+        <p class="note">
+          <a href="#guest-receipts">Guest&nbsp;receipts</a> · <a href="#accounts">Online&nbsp;accounts</a> ·
+          <a href="#stripe">Stripe&nbsp;payments</a> · <a href="#choices">Your&nbsp;choices</a>
+        </p>
+      </nav>
+
+      <h2 id="guest-receipts">Guest checkout and receipts</h2>
+      <p>
+        Scan a seller’s payment QR code or open their payment link to check out with Stripe. You don’t need a
+        Sterling account. After payment, a separate link opens your receipt in the browser.
+      </p>
+      <p>
+        <strong>Anyone with the receipt link can view it without signing in.</strong> The receipt shows the
+        seller’s name and support email, receipt number, date, cards, prices, total and any recorded refund or
+        dispute. It doesn’t display the buyer’s email. Keep the link private, especially on a shared device.
+      </p>
+      <p>
+        To save an eligible purchase to your account, sign in to Sterling, choose
+        <strong>Save a guest purchase</strong> and paste the receipt link. We check that your verified sign-in
+        email matches the checkout email Stripe provides. We don’t copy the buyer’s email into the deal record.
+        Once you save the purchase, the seller can see your trading alias. The payment QR code alone can’t
+        claim a receipt.
       </p>
 
-      <h2>The camera</h2>
+      <h2 id="accounts">Online accounts and shared deals</h2>
       <p>
-        When you use Scan, Sterling takes pictures of the card in front of the camera and reads the printed name
-        and number with Apple's text recognition, which runs on your phone. Each picture is deleted right after
-        it's read. Pictures are never saved to your photo library and never leave your phone. Sterling asks for
-        camera permission the first time you scan, and you can turn it off at any time in the iPhone's Settings.
+        Sign in to sell through Stripe, join a shared deal or save a receipt. We use
+        <a href="https://supabase.com/privacy">Supabase</a> to send a one-time code, verify your email
+        address and store accounts and deals. We use your email address, account ID and a generated trading
+        alias to connect you to your deals. Sterling keeps a sign-in token in your iPhone’s secure storage.
+      </p>
+      <p>
+        When you start or join an online deal, we store the participants’ IDs, the cards, condition, finish,
+        quantities, agreed values, approvals, timestamps and status. We use these details to show both sides
+        the same terms, confirm the deal and provide receipt history. Trading partners can see each other’s
+        aliases, the shared deal and the seller’s refund contact. Share invitation codes only with your intended
+        trading partner.
+      </p>
+      <p>
+        In the separate test-credit pilot, price lookups send the card ID and condition. Eligible pilot
+        transactions contribute to group price estimates that exclude names, aliases and payment IDs.
       </p>
 
-      <h2>Backups and spreadsheets you choose to send</h2>
+      <h2 id="stripe">Sellers and Stripe payments</h2>
       <p>
-        When you tap Back up now or export a spreadsheet, Sterling creates the file on your phone and opens the
-        iPhone's share sheet. You decide where it goes, for example Files, iCloud Drive, AirDrop or email.
-        Whatever service you pick handles the file under its own terms. We never receive a copy.
+        When you agree to set up selling, we send your chosen seller name, account email and Sterling member ID
+        to Stripe to create a connected account. Your seller name and email appear on receipts so buyers can
+        contact you. You give Stripe any required identity, tax and bank information directly. We store your
+        Stripe account ID and seller status to check whether you can take payments and receive payouts.
+      </p>
+      <p>
+        We send Stripe the seller account, deal reference, amount and currency. Guest checkout also includes
+        the item descriptions and prices. Stripe collects checkout details such as your email, billing information
+        and card or wallet details. The seller may see customer and payment details in their Stripe account.
+      </p>
+      <p>
+        To verify payments and keep receipts current, we record Stripe transaction IDs, the payment method
+        type, amounts, payment status, refunds and disputes. Sterling doesn’t store full payment card numbers,
+        security codes, bank account numbers or identity documents. See
+        <a href="https://stripe.com/privacy">Stripe’s privacy policy</a> for how Stripe uses information,
+        including for verification and fraud prevention.
       </p>
 
-      <h2>What we don't do</h2>
-      <ul>
-        <li>No account or sign-in.</li>
-        <li>No analytics, advertising or tracking, and no third-party code that collects data.</li>
-        <li>No location, contacts or photo library access.</li>
-        <li>We don't sell or share personal information, as those terms are used in California law.</li>
-      </ul>
-
-      <h2>When you contact us</h2>
+      <h2>What stays on your iPhone</h2>
       <p>
-        If you email us, we receive your email address and whatever you write, and we use them only to answer you.
-        If you send error details from Sterling's "Something went wrong" screen, they contain the app version and
-        a technical description of the error, and you can read them before sending. We keep support emails only as
-        long as we need them to help you, and you can ask us to delete them.
+        Your shows, cash counts, expenses, inventory costs and pricing preferences stay on your phone unless
+        you export or back them up. Creating an online deal sends the details of that deal. It doesn’t upload
+        your ledger or inventory.
+      </p>
+      <p>
+        With your permission, Sterling uses the camera to read cards and deal QR codes. Card recognition runs on
+        your iPhone. Sterling uses temporary images for scanning and previews and doesn’t upload them or save
+        them to your photo library. You can turn off camera access in iPhone Settings. Scanning doesn’t require
+        access to your contacts or location.
+      </p>
+      <p>
+        Sterling keeps up to seven daily backups on your iPhone. Your iCloud or computer backup may include
+        them. When you export a backup or spreadsheet, you choose the recipient or service in the share sheet.
+        That service handles the file under its own terms.
+      </p>
+
+      <h2>Security and support</h2>
+      <p>
+        We and our service providers use technical records such as IP addresses, request times, sign-in events
+        and errors to protect accounts, limit misuse and troubleshoot problems. The Sterling app has no ads
+        or advertising trackers. We don’t sell personal information or share it for targeted advertising
+        across other companies’ apps and sites.
+      </p>
+      <p>
+        If you contact us, we use your email address, message and any details you choose to send to respond.
+        You can review an error report before sharing it. It includes the app version and technical details.
+        Please leave out sign-in codes, payment details and private links.
+      </p>
+
+      <h2 id="choices">Your choices and records</h2>
+      <p>
+        In <strong>Settings → Join a deal, sell or see receipts</strong>, you can sign out on this phone or
+        choose <strong>Close checkout profile</strong> after pending checkouts finish. Closing cancels open
+        offers, unlinks the profile from your login and ends access to receipts through that profile.
+        Your Sterling login, Stripe account, local ledger and backups remain.
+      </p>
+      <p>
+        We retain transaction records, including seller contact details on existing receipts, to support
+        trading partners, handle refunds and disputes, prevent fraud and meet legal obligations. Closing a
+        profile doesn’t erase those records or disable guest receipt links. We keep support messages as
+        long as needed to help you.
+      </p>
+      <p>
+        To request access, correction or deletion of your information, including full Sterling account deletion,
+        email <a href="mailto:contact@daedalusdatalabs.com">contact@<wbr />daedalusdatalabs.com</a>.
+        We may need to verify your identity and retain records required by law. You control copies on your
+        devices and in your backups. Contact Stripe separately to manage your Stripe account.
       </p>
 
       <h2>Children</h2>
       <p>
-        Sterling is a business tool for card vendors and isn't directed at children under 13. We don't knowingly
-        collect information from children.
+        Sterling is a business tool for card vendors. It isn’t directed at children under 13. We don’t knowingly
+        collect personal information from children under 13.
       </p>
 
       <h2>Changes to this policy</h2>
-      <p>
-        If a future version of Sterling handles information differently, for example by adding market prices that
-        need an account, we'll update this page before that version is released and change the date at the top.
-      </p>
+      <p>We’ll post changes here and update the date at the top of this page.</p>
 
       <h2>Contact</h2>
       <p>
