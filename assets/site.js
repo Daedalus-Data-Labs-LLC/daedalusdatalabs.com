@@ -43,19 +43,39 @@
 
   const links = Array.from(header.querySelectorAll('.links a[href^="#"]'), (link) => ({
     link,
-    target: document.querySelector(link.hash)
+    target: document.querySelector(link.hash).closest('section')
   }));
+  function currentSection() {
+    // A tall screen can show the next product below a selected section, or
+    // leave several anchors at the same final scroll position.
+    const atBottom = scrollY + root.clientHeight >= root.scrollHeight - 1;
+    const selected = links.find(({ link }) => link.hash === location.hash);
+    if (selected) {
+      const top = Math.max(0, header.getBoundingClientRect().bottom);
+      const gap = selected.target.getBoundingClientRect().top - top;
+      // Allow for scroll-padding and fractional CSS pixels at the sticky header.
+      if (gap >= -1 && (gap <= 3 || atBottom)) return selected;
+    }
+    if (atBottom) return links[links.length - 1];
+
+    const middle = innerHeight * 0.45;
+    return links.find(({ target }) => {
+      const rect = target.getBoundingClientRect();
+      return rect.top <= middle && rect.bottom > middle;
+    });
+  }
+
   function markSection() {
     header.classList.toggle('stuck', scrollY > 2);
-    const middle = innerHeight * 0.45;
-    for (const { link, target } of links) {
-      const rect = target.getBoundingClientRect();
-      const active = rect.top <= middle && rect.bottom > middle;
-      if (active) link.setAttribute('aria-current', 'location');
+    if (!links.length) return;
+    const current = currentSection();
+    for (const { link } of links) {
+      if (link === current?.link) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
   }
   markSection();
   window.addEventListener('scroll', markSection, { passive: true });
   window.addEventListener('resize', markSection);
+  window.addEventListener('hashchange', markSection);
 })();
