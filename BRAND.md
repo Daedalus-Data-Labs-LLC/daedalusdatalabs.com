@@ -31,8 +31,8 @@ The mark sits to the left of the name, which is set in two lines: **Daedalus** (
 
 | Use | Mark | Daedalus | Data Labs | Line gap | Mark to name | Block |
 |---|---|---|---|---|---|---|
-| Site header | 31.5 × 30 (stroke 3) | 18 px | 11.5 px | 0.5 px | 10 px | 30 px |
-| OG image | 42 × 40 (stroke 4) | 24 px | 15 px | 1 px | 14 px | 40 px |
+| Site footer | 31.5 × 30 (stroke 3) | 18 px | 11.5 px | 0.5 px | 10 px | 30 px |
+| Large lockup | 42 × 40 (stroke 4) | 24 px | 15 px | 1 px | 14 px | 40 px |
 
 To set a new size, pick a scale that puts the stroke on whole pixels (0.25 per unit gives a
 1 px stroke), then size the two lines at about 3:2 so they fill the mark's height.
@@ -40,9 +40,9 @@ To set a new size, pick a scale that puts the stroke on whole pixels (0.25 per u
 ## Sizes
 
 - The lockup is used where **Daedalus** is at least 16 px. Below that, use the mark alone.
-- On the site every mark is drawn at a whole-pixel stroke: header 31.5 × 30 (stroke 3), footer
-  21 × 20 (stroke 2, the mark alone beside the copyright line), splash 126 × 120 (stroke 12),
-  splash on phones 84 × 80 (stroke 8).
+- The standalone header mark is 42 × 40 (stroke 4), or 31.5 × 30 (stroke 3) on smaller
+  screens. The footer uses the compact two-line lockup. The homepage introduction uses a
+  separate 3D rendering of the mark with a matching still for reduced motion.
 - App icons and favicons wear the treatment Meridian's and Agora's do: the mark in ink on a soft tile
   (white to warm marble `#E9E6DD`, diagonal), about 57% of the tile's width. 180 px: 105 × 100, stroke 10;
   512 px: 294 × 280, stroke 28; both full bleed (the platform rounds them) with a soft shadow under the mark.
@@ -63,4 +63,4 @@ To set a new size, pick a scale that puts the stroke on whole pixels (0.25 per u
   VIII.188, on Daedalus: *et ignotas animum dimittit in artes*), Geist SemiBold 46 px, over "A student-founded software studio ·
   daedalusdatalabs.com" at 18 px, 392 px in: clear of the Page logo at lower left and of the phone crop. The mark sits on the
   right at stroke 12 (126 × 120), centred vertically, with a soft shadow, on plain marble.
-- `og.png`: 1200 × 630. Lockup top-left, headline, mark at stroke 28 on the right.
+- `og.png`: 1200 × 630. Studio name and all three product icons on the left, with the light 3D render on the right.
