@@ -106,7 +106,7 @@
       }
     </script>
     <link rel="stylesheet" href="/assets/site.css?v=12" />
-    <link rel="stylesheet" href="/assets/home.css?v=19" />
+    <link rel="stylesheet" href="/assets/home.css?v=18" />
     <script>
       // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
       if (document.documentElement.dataset.startup) {
@@ -135,7 +135,7 @@
       }
     </script>
     <script defer src="/assets/site.js?v=13"></script>
-    <script defer src="/assets/home.js?v=13"></script>
+    <script defer src="/assets/home.js?v=14"></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -175,48 +175,53 @@
     </header>
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="studio">
-        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
-          <defs>
-            <linearGradient id="emblem-enamel" gradientUnits="userSpaceOnUse" x1="155" y1="207" x2="455" y2="368">
-              <stop stop-color="var(--glint, #dce5ec)" />
-              <stop offset=".48" stop-color="var(--steel, #536680)" />
-              <stop offset="1" stop-color="var(--face, #223249)" />
-            </linearGradient>
-            <g id="emblem-drawing">
-              <path
-                fill="var(--shadow, #b5b7ba)"
-                d="M99 319L356 645 574 589 606 670 358 746Z
-                   M721 302Q839 538 674 645L569 549Q751 443 721 302Z
-                   M241 350L371 536 550 457 616 335 690 430 562 556 416 609Z
-                   M168 285L249 263 290 373 199 341Z M305 342L475 284Q570 269 585 390Q513 338 350 426Z" />
-              <path
-                fill="var(--shade, #717881)"
-                d="M96 319L128 339 333 681 330 695Z
-                   M238 332L381 564 519 500 523 539 385 597Z
-                   M237 303L388 220Q606 176 668 325Q581 189 393 263L243 324Z
-                   M317 345Q527 221 587 386Q513 313 325 384Z" />
-              <path
-                fill="var(--rim, #0b1726)"
-                d="M168 249V290L236 308 403 244C535 197 695 289 691 388L711 337C690 197 512 130 384 186Z
-                   M741 342C758 458 700 538 638 573L574 556V516Q701 458 711 337Z
-                   M241 315V358L382 582 551 514C618 488 643 429 636 355L604 358Q607 446 382 521Z
-                   M311 300V373L433 326C494 304 564 324 582 386L611 337Q531 201 311 300Z
-                   M99 277V320L333 697 574 602V562L333 633Z" />
-              <path fill="var(--cut, #4e5660)" d="M99 277V320L333 697V656ZM241 315V358L382 582V542Z" />
-              <path
-                fill="url(#emblem-enamel)"
-                fill-rule="evenodd"
-                stroke="var(--highlight, #94a5b8)"
-                stroke-width="1.5"
-                d="M168 249L370 169C486 125 640 165 704 253C777 352 742 469 638 533L574 516C680 473 721 370 668 283C621 211 501 168 393 206L236 267Z
-                   M242 315L406 249C491 217 590 247 624 312C658 383 616 451 552 475L382 542Z
-                   M310 333L405 487 523 441C575 421 599 376 580 335C558 286 492 262 430 286Z
-                   M100 277L167 294 356 601 504 543 573 562 333 656Z" />
-            </g>
-          </defs>
-        </svg>
         <div class="wrap">
-          <!-- Keep the heading, link and drawing together. Firefox can paint as it parses the video. -->
+          <div class="film" aria-hidden="true">
+            <!-- Reference the finished drawing in one step. Firefox can paint
+                 between paths while parsing a streamed response. -->
+            <svg class="relief" width="0" height="0" viewBox="0 0 864 864">
+              <defs>
+                <linearGradient id="emblem-enamel" gradientUnits="userSpaceOnUse" x1="155" y1="207" x2="455" y2="368">
+                  <stop stop-color="var(--glint, #dce5ec)" />
+                  <stop offset=".48" stop-color="var(--steel, #536680)" />
+                  <stop offset="1" stop-color="var(--face, #223249)" />
+                </linearGradient>
+                <g id="emblem-drawing">
+                  <path
+                    fill="var(--shadow, #b5b7ba)"
+                    d="M99 319L356 645 574 589 606 670 358 746Z
+                       M721 302Q839 538 674 645L569 549Q751 443 721 302Z
+                       M241 350L371 536 550 457 616 335 690 430 562 556 416 609Z
+                       M168 285L249 263 290 373 199 341Z M305 342L475 284Q570 269 585 390Q513 338 350 426Z" />
+                  <path
+                    fill="var(--shade, #717881)"
+                    d="M96 319L128 339 333 681 330 695Z
+                       M238 332L381 564 519 500 523 539 385 597Z
+                       M237 303L388 220Q606 176 668 325Q581 189 393 263L243 324Z
+                       M317 345Q527 221 587 386Q513 313 325 384Z" />
+                  <path
+                    fill="var(--rim, #0b1726)"
+                    d="M168 249V290L236 308 403 244C535 197 695 289 691 388L711 337C690 197 512 130 384 186Z
+                       M741 342C758 458 700 538 638 573L574 556V516Q701 458 711 337Z
+                       M241 315V358L382 582 551 514C618 488 643 429 636 355L604 358Q607 446 382 521Z
+                       M311 300V373L433 326C494 304 564 324 582 386L611 337Q531 201 311 300Z
+                       M99 277V320L333 697 574 602V562L333 633Z" />
+                  <path fill="var(--cut, #4e5660)" d="M99 277V320L333 697V656ZM241 315V358L382 582V542Z" />
+                  <path
+                    fill="url(#emblem-enamel)"
+                    fill-rule="evenodd"
+                    stroke="var(--highlight, #94a5b8)"
+                    stroke-width="1.5"
+                    d="M168 249L370 169C486 125 640 165 704 253C777 352 742 469 638 533L574 516C680 473 721 370 668 283C621 211 501 168 393 206L236 267Z
+                       M242 315L406 249C491 217 590 247 624 312C658 383 616 451 552 475L382 542Z
+                       M310 333L405 487 523 441C575 421 599 376 580 335C558 286 492 262 430 286Z
+                       M100 277L167 294 356 601 504 543 573 562 333 656Z" />
+                </g>
+              </defs>
+              <use href="#emblem-drawing" />
+            </svg>
+            <div class="stage"></div>
+          </div>
           <div class="intro">
             <h1 id="studio">Daedalus<br />Data Labs</h1>
             <p>
@@ -226,23 +231,18 @@
               >Explore our apps <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
             ></a>
           </div>
-          <div class="film" aria-hidden="true">
-            <svg class="relief" width="0" height="0" viewBox="0 0 864 864">
-              <use href="#emblem-drawing" />
-            </svg>
-            <div class="stage">
-              <video
-                width="864"
-                height="864"
-                muted
-                playsinline
-                preload="none"
-                tabindex="-1"
-                data-light="/assets/studio/emblem.mp4"
-                data-dark="/assets/studio/emblem-dark.mp4"
-              ></video>
-            </div>
-          </div>
+          <template id="intro-video">
+            <video
+              width="864"
+              height="864"
+              muted
+              playsinline
+              preload="none"
+              tabindex="-1"
+              data-light="/assets/studio/emblem.mp4"
+              data-dark="/assets/studio/emblem-dark.mp4"
+            ></video>
+          </template>
           <button class="replay" type="button" hidden>
             <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 11a9 9 0 1 1 2.1 7M3 4v7h7" />

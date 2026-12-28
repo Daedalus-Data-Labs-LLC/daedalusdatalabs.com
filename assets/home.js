@@ -246,6 +246,10 @@
     return () => select(index, true);
   }
 
+  // Firefox can paint while parsing a video. Put it in the stage only after the intro is complete.
+  const introVideo = document.getElementById('intro-video');
+  if (introVideo) document.querySelector('.film .stage').append(introVideo.content);
+
   firstLayout();
   trade();
   const startDial = instrument();

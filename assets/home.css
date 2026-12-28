@@ -106,8 +106,7 @@ h2 {
     width: 100%;
     height: 100%;
   }
-  [data-theme='dark'] .relief,
-  [data-theme='dark'] #emblem-enamel {
+  [data-theme='dark'] .relief {
     --shadow: #081425;
     --shade: #000e1e;
     --glint: #fff;

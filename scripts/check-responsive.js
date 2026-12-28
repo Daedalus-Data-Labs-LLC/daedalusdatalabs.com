@@ -605,22 +605,25 @@ async function checkIntroStartup(browser, serve) {
   await slow.close();
 }
 
-// Stop at the video in the actual HTML, before the rest of the page or its deferred scripts can help.
+// Check what can paint as the parser reaches the heading and the video, before deferred scripts run.
 async function checkTabletHeading(browser, serve) {
   const page = await browser.newPage({ viewport: { width: 1180, height: 626 }, hasTouch: true });
   const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const probe = `<script>
-    window.missingAtVideo = ['.hero h1', '.hero .primary', '.film .relief', '.film .stage'].filter(selector => {
-      const element = document.querySelector(selector);
-      return !element?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-    });
+  const probe = (name, selectors) => `<script>
+    window.${name} = ${JSON.stringify(selectors)}.every(selector =>
+      document.querySelector(selector)?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+    );
   </script>`;
+  const body = html
+    .replace('</h1>', '</h1>' + probe('artAtHeading', ['.film .relief', '.film .stage']))
+    .replace(/<template\b|<video\b/, (tag) => probe('introAtVideo', ['.hero h1', '.hero .primary']) + tag);
   await page.route('**/*', (route) => {
     if (route.request().url() !== 'https://site.test/') return serve(route);
-    return route.fulfill({ contentType: 'text/html', body: html.replace('<video', probe + '<video') });
+    return route.fulfill({ contentType: 'text/html', body });
   });
   await page.goto('https://site.test/');
-  assert.deepEqual(await page.evaluate(() => window.missingAtVideo), [], 'Incomplete tablet intro at video');
+  assert.equal(await page.evaluate(() => window.artAtHeading), true, 'Missing emblem at the heading');
+  assert.equal(await page.evaluate(() => window.introAtVideo), true, 'Missing intro at the video');
   await page.close();
 }
 
