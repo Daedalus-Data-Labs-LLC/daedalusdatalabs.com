@@ -32,6 +32,13 @@
 
   // Keep wrapped navigation clear of fragment links. On short screens let it scroll away.
   function sizeHeader() {
+    // Firefox can paint the resized tab before dispatching resize. Keep the CSS
+    // header height while the tab has no usable viewport.
+    if (innerWidth <= 1 || innerHeight <= 1) {
+      header.classList.remove('unpinned');
+      root.style.removeProperty('--nav-height');
+      return;
+    }
     const height = Math.ceil(header.getBoundingClientRect().height);
     const unpin = height > innerHeight * 0.4;
     header.classList.toggle('unpinned', unpin);
