@@ -604,6 +604,77 @@ async function checkIntroStartup(browser, serve) {
   await slow.close();
 }
 
+// Route interception disables the browser cache. Check the cache mode explicitly
+// and serve the original WebP for the cache-only read.
+async function checkTabletStill(browser, serve) {
+  const page = await browser.newPage({
+    viewport: { width: 1180, height: 626 },
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    userAgent: 'Mozilla/5.0 (Android 15; Tablet; rv:162.0) Gecko/162.0 Firefox/162.0'
+  });
+  const images = [];
+  await page.route('**/*', serve);
+  page.on('request', (request) => {
+    const file = new URL(request.url()).pathname;
+    if (request.resourceType() === 'image' && file.startsWith('/assets/studio/emblem') && file.endsWith('.webp')) {
+      images.push(file);
+    }
+  });
+  await page.addInitScript(() => {
+    const read = window.fetch;
+    window.reads = [];
+    window.fetch = (url, options) => {
+      window.reads.push([url, options?.mode, options?.cache]);
+      return read(url, options);
+    };
+  });
+  const background = () => page.locator('.stage').evaluate((node) => getComputedStyle(node).backgroundImage);
+  const capture = async () => {
+    await page.evaluate(() => document.fonts.ready);
+    return page.screenshot({ clip: { x: 620, y: 105, width: 480, height: 435 } });
+  };
+  for (const theme of ['light', 'dark']) {
+    const file = '/assets/studio/emblem' + (theme === 'dark' ? '-dark' : '') + '.webp';
+    if (theme === 'dark') await page.evaluate(() => localStorage.setItem('daedalus-theme', 'dark'));
+    images.length = 0;
+    await page.goto('https://site.test/');
+    await page.waitForFunction(() => localStorage.getItem('daedalus-emblem'), null, { timeout: 3000 });
+    assert.deepEqual(await page.evaluate(() => window.reads), [[file, 'same-origin', 'only-if-cached']]);
+    assert.ok((await background()).includes(file));
+    const original = await capture();
+    await page.reload();
+    assert.match(await background(), /data:image\/webp;base64,/);
+    assert.deepEqual(await page.evaluate(() => window.reads), []);
+    assert.deepEqual(images, [file], 'Only the matching still should be requested on a cache miss');
+    assert.ok(original.equals(await capture()), 'Cached pixels changed in ' + theme + ' mode');
+  }
+
+  // Neither stale nor undecodable data should leave the stage without the full still.
+  const key = 'daedalus-emblem';
+  const valid = await page.evaluate((key) => localStorage.getItem(key), key);
+  for (const entry of [valid.replace(/\/\d+\//, '/0/'), valid.slice(0, -25000)]) {
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [key, entry]);
+    await page.reload();
+    await page.waitForFunction(
+      () => getComputedStyle(document.querySelector('.stage')).backgroundImage.includes('emblem-dark.webp'),
+      null,
+      { timeout: 3000 }
+    );
+  }
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage disabled', 'SecurityError');
+      }
+    });
+  });
+  await page.reload();
+  assert.ok((await background()).includes('emblem.webp'));
+  assert.deepEqual(await page.evaluate(() => window.reads), []);
+  await page.close();
+}
+
 async function check() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -622,6 +693,7 @@ async function check() {
       if (fonts === 'local') {
         await checkInitialWidth(browser, serve);
         await checkIntroStartup(browser, serve);
+        await checkTabletStill(browser, serve);
       }
       const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });
       await touch.route('**/*', serve);
