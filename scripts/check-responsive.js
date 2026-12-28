@@ -130,6 +130,24 @@ async function checkKeyboardFocus(page) {
   }
 }
 
+async function checkInitialWidth(browser, serve) {
+  // Safari may choose its page scale before the external stylesheets arrive.
+  const page = await browser.newPage({
+    viewport: { width: 820, height: 1106 },
+    isMobile: true,
+    hasTouch: true,
+    javaScriptEnabled: false
+  });
+  await page.route('**/*', serve);
+  for (const sheet of ['home', 'site']) {
+    await page.route('**/assets/' + sheet + '.css*', (route) => route.abort());
+    await page.goto('https://site.test/');
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert.equal(width, 820, 'Unstyled media widened the tablet page without ' + sheet + '.css');
+  }
+  await page.close();
+}
+
 async function check() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -145,6 +163,7 @@ async function check() {
         const file = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
         return route.fulfill({ path: path.join(__dirname, '..', file) });
       };
+      if (fonts === 'local') await checkInitialWidth(browser, serve);
       const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });
       await touch.route('**/*', serve);
       await checkContactNavigation(touch);
