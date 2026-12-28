@@ -241,6 +241,7 @@ async function checkIntroStartup(browser, serve) {
     assert.ok(await frame.locator(selector).evaluate(shown), selector + ' missing on the first frame');
   }
   assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'Only the still should load with the first frame');
+  assert.ok(await frame.locator('.stage').evaluate(shown), 'The tablet still waited for animation frames');
   assert.equal(await video.getAttribute('src'), null, 'Intro started before the first visible frame');
   assert.ok(await frame.locator('.replay').isHidden(), 'Playback control appeared without the movie');
   await frame.evaluate(() => window.resumeFrames());
@@ -310,6 +311,7 @@ async function checkIntroStartup(browser, serve) {
   const fontFamily = (el) => getComputedStyle(el).fontFamily;
   assert.match(await delayed.locator('h1').evaluate(fontFamily), /^Geist/, 'The typeface waited for the script');
   assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'Product artwork loaded before the deferred script');
+  assert.ok(await delayed.locator('.stage').evaluate(shown), 'A slow script held back the tablet still');
   release();
   await delayed.waitForLoadState('domcontentloaded');
   assert.ok(await delayed.locator('#meridian').evaluate(shown), 'Late script hid visible content');
@@ -433,9 +435,49 @@ async function checkIntroStartup(browser, serve) {
   await page.addInitScript(pauseFrames);
   await page.goto('https://site.test/');
   assert.ok(await page.locator('h1').evaluate(shown));
+  assert.ok(await page.locator('.stage').evaluate(shown), 'No portrait still before playback');
   assert.equal(await page.locator('video').getAttribute('src'), null);
   await page.evaluate(() => window.resumeFrames());
   await page.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
+
+  // The saved theme should select one matching still even if the tablet rotates before playback.
+  await page.setViewportSize({ width: 1180, height: 626 });
+  await page.addInitScript(() => localStorage.setItem('daedalus-theme', 'dark'));
+  artwork.length = 0;
+  await page.goto('https://site.test/');
+  assert.ok(await page.locator('h1').evaluate(shown));
+  assert.ok(await page.locator('.stage').evaluate(shown), 'No landscape still before playback');
+  assert.deepEqual(artwork, ['/assets/studio/emblem-dark.webp'], 'Expected only the saved theme’s still');
+  assert.equal(await page.locator('video').getAttribute('src'), null);
+  await page.setViewportSize({ width: 820, height: 1180 });
+  assert.ok(await page.locator('.stage').evaluate(shown), 'Rotating the tablet hid its still');
+  await page.evaluate(() => window.resumeFrames());
+  await page.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await page.locator('video').getAttribute('src'), '/assets/studio/emblem-dark.mp4');
+
+  // Firefox's tablet tab strip and address bar both reduce the available height.
+  const landscape = [
+    [1180, 626],
+    [960, 406],
+    [800, 346],
+    [1024, 445],
+    [1024, 600],
+    [820, 540],
+    [1280, 575],
+    [1366, 745],
+    [1440, 550]
+  ];
+  for (const [width, height] of landscape) {
+    await page.setViewportSize({ width, height });
+    const clipped = await page.evaluate(() => {
+      const top = document.querySelector('header').getBoundingClientRect().bottom;
+      return ['h1', '.primary', '.replay'].filter((selector) => {
+        const box = document.querySelector(selector).getBoundingClientRect();
+        return !box.height || box.top < top || box.bottom > innerHeight;
+      });
+    });
+    assert.deepEqual(clipped, [], `Content clipped at ${width} × ${height}`);
+  }
   await page.close();
 
   // Firefox can show the unstyled mark at full viewport width if the parser
@@ -453,7 +495,11 @@ async function checkIntroStartup(browser, serve) {
     if (route.request().resourceType() === 'font') await font;
     return serve(route);
   });
-  await slow.goto('https://site.test/', { waitUntil: 'commit' });
+  // Fetch the tablet still in parallel with the CSS, even when the page cannot yet be painted.
+  await Promise.all([
+    slow.waitForRequest('**/assets/studio/emblem.webp', { timeout: 3000 }),
+    slow.goto('https://site.test/', { waitUntil: 'commit' })
+  ]);
   await slow.waitForFunction(() => document.querySelector('link[href*="home.css"]')?.sheet, null, {
     polling: 20,
     timeout: 3000
