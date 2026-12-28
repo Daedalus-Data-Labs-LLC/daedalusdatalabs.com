@@ -17,8 +17,8 @@ Static website for Daedalus Data Labs. Serve the repository root over HTTP, for 
 - Geist and Geist Mono are served locally under the license in `assets/fonts/OFL.txt`.
   See [BRAND.md](BRAND.md) for the mark's construction and usage.
 
-The homepage includes a small inline drawing of the emblem for touch tablets. It sits behind
-the matching WebP so a slow or unavailable image can't leave the space beside the heading empty.
+The homepage includes a small inline drawing of the emblem for touch tablets. It stays behind
+the matching WebP and video so the mark remains visible during decoding and playback transitions.
 Keep its two palettes and 864 × 864 viewBox aligned with the stills when updating the artwork.
 
 Netlify uses `_headers` to let browsers reuse the homepage styles, scripts, fonts and stills for

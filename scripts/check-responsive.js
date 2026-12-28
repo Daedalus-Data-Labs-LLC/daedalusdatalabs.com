@@ -525,7 +525,10 @@ async function checkIntroStartup(browser, serve) {
     assert.ok((await response).ok());
     await tablet.waitForLoadState('load');
     const settled = await capture();
-    const { ink, differences } = await tablet.evaluate(async (pictures) => {
+    // Firefox may release the composited layer between playback and repainting the still.
+    await tablet.locator('.stage').evaluate((stage) => (stage.style.visibility = 'hidden'));
+    const missing = await capture();
+    const { ink, earlyDiff, missingDiff } = await tablet.evaluate(async (pictures) => {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = 100;
       const context = canvas.getContext('2d');
@@ -538,12 +541,13 @@ async function checkIntroStartup(browser, serve) {
         // Both palettes have strong contrast in the green channel. Ignore lighting and fine texture.
         return Array.from({ length: 10000 }, (_, i) => rgba[i * 4 + 1] < 128);
       }
-      const before = await silhouette(pictures[0]);
-      const after = await silhouette(pictures[1]);
-      return { ink: after.filter(Boolean).length, differences: before.filter((p, i) => p !== after[i]).length };
-    }, [early, settled]);
+      const [before, after, lost] = await Promise.all(pictures.map(silhouette));
+      const difference = (pixels) => pixels.filter((p, i) => p !== after[i]).length;
+      return { ink: after.filter(Boolean).length, earlyDiff: difference(before), missingDiff: difference(lost) };
+    }, [early, settled, missing]);
     assert.ok(ink > 1500 && ink < 8500, `Empty ${theme} artwork after loading the still`);
-    assert.ok(differences < 1000, `Missing or mismatched ${theme} emblem before decode (${differences}/10000)`);
+    assert.ok(earlyDiff < 1000, `Missing or mismatched ${theme} emblem before decode (${earlyDiff}/10000)`);
+    assert.ok(missingDiff < 1000, `Lost ${theme} emblem with the video layer hidden (${missingDiff}/10000)`);
     await tablet.close();
   }
 
