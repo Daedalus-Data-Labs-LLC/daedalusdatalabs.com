@@ -458,10 +458,14 @@ async function checkIntroStartup(browser, serve) {
   // Firefox's tablet tab strip and address bar both reduce the available height.
   const landscape = [
     [1180, 626],
+    [960, 406],
+    [800, 346],
+    [1024, 445],
     [1024, 600],
     [820, 540],
     [1280, 575],
-    [1366, 745]
+    [1366, 745],
+    [1440, 550]
   ];
   for (const [width, height] of landscape) {
     await page.setViewportSize({ width, height });

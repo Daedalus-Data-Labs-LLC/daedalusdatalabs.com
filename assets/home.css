@@ -805,15 +805,32 @@ input[type='range']::-moz-range-thumb {
   .hero .intro {
     padding-block: 2svh 7svh;
   }
-}
-/* The hero clips the top and bottom on wide tablets. Avoid compositing a second
-   mask and an oversized glow behind the still and video in Firefox. */
-@media (hover: none) and (min-width: 761px) and (min-aspect-ratio: 5/3) {
-  .film::before {
-    display: none;
+  /* Compact tablets can have less than 420px of page height with both bars open. */
+  @media (max-height: 500px), (min-aspect-ratio: 7/3) {
+    .hero .intro {
+      font-size: clamp(40px, min(8.65vw, 34svh - 66px), 150px);
+      padding-block-end: 4svh;
+    }
+    .hero .intro p {
+      font-size: clamp(16px, 4svh, 18px);
+      margin-block: 0.6em 0.8em;
+    }
+    .hero .film {
+      max-width: 100svh;
+    }
+    .replay {
+      bottom: 16px;
+    }
   }
-  .film .stage {
-    mask-image: var(--side-fade);
+  /* The hero clips the top and bottom on wide tablets. Avoid compositing a second
+     mask and an oversized glow behind the still and video in Firefox. */
+  @media (min-aspect-ratio: 5/3) {
+    .film::before {
+      display: none;
+    }
+    .film .stage {
+      mask-image: var(--side-fade);
+    }
   }
 }
 @media (max-width: 760px) {
