@@ -11,7 +11,8 @@
     const initialTheme = root.dataset.theme;
     const home = !hash || hash === '#top';
     // A late script must not hide content that is already on screen.
-    if (home && !sized) root.dataset.startup = 'initial';
+    const unpainted = 'PerformancePaintTiming' in window && !performance.getEntriesByType('paint').length;
+    if (home && (!sized || unpainted)) root.dataset.startup = 'initial';
 
     function showPage() {
       root.dataset.startup = 'ready';
@@ -219,6 +220,8 @@
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           entrance.unobserve(entry.target);
+          // Keep the final score and copy in place if they are already in the opening viewport.
+          if (document.documentElement.dataset.startup === 'initial') continue;
           if (entry.target.matches('.instrument')) startDial();
           else entry.target.classList.add('seen');
         }

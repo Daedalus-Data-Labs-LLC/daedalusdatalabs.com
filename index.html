@@ -42,8 +42,16 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=4" />
     <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/geist-latin.woff2" crossorigin />
     <script>
-      // The viewport can open while Firefox is still waiting for the stylesheets.
-      if (!innerWidth || !innerHeight) document.documentElement.dataset.startup = 'pending';
+      // Firefox can use a desktop layout on a touch tablet without reporting a coarse pointer.
+      if (
+        !innerWidth ||
+        !innerHeight ||
+        ((!location.hash || location.hash === '#top') &&
+          navigator.maxTouchPoints > 0 &&
+          matchMedia('(min-width: 761px) and (hover: none)').matches)
+      ) {
+        document.documentElement.dataset.startup = 'pending';
+      }
       try {
         if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}

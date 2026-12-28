@@ -1039,14 +1039,16 @@ html[data-startup] .intro > * {
   animation: none;
 }
 html[data-startup='initial'] .hero,
-html[data-startup='initial'] .film .stage,
 html[data-startup='initial'] .cards .card {
   background-image: none;
+}
+/* Let the small still load while the first frame is drawn. */
+html[data-startup='initial'] .film {
+  visibility: hidden;
 }
 html[data-startup='initial'] .photo {
   display: none;
 }
-html[data-startup='initial'] .film,
 html[data-startup='initial'] .product:not(:target, :focus-within),
 html[data-startup='initial'] footer:not(:focus-within) {
   opacity: 0;

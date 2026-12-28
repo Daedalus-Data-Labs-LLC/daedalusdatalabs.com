@@ -181,7 +181,7 @@ async function checkInitialWidth(browser, serve) {
 }
 
 async function checkIntroStartup(browser, serve) {
-  const page = await browser.newPage({ viewport: { width: 820, height: 1180 } });
+  const page = await browser.newPage({ viewport: { width: 820, height: 1180 }, hasTouch: true });
   const artwork = [];
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
@@ -240,7 +240,7 @@ async function checkIntroStartup(browser, serve) {
   for (const selector of ['.nav', 'h1', '.primary']) {
     assert.ok(await frame.locator(selector).evaluate(shown), selector + ' missing on the first frame');
   }
-  assert.deepEqual(artwork, [], 'Artwork competed with the initial text and navigation');
+  assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'Only the still should load with the first frame');
   assert.equal(await video.getAttribute('src'), null, 'Intro started before the first visible frame');
   assert.ok(await frame.locator('.replay').isHidden(), 'Playback control appeared without the movie');
   await frame.evaluate(() => window.resumeFrames());
@@ -298,6 +298,11 @@ async function checkIntroStartup(browser, serve) {
   const delayed = page.frames()[1];
   await delayed.locator('h1').waitFor({ state: 'attached' });
   await openTablet(delayed);
+  // The resize event can fire before any text has actually been painted.
+  await delayed.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0, null, {
+    polling: 20,
+    timeout: 3000
+  });
   assert.ok(await delayed.locator('.primary').evaluate(shown));
   release();
   await delayed.waitForLoadState('domcontentloaded');
@@ -329,6 +334,15 @@ async function checkIntroStartup(browser, serve) {
     }, id);
     assert.deepEqual(result, ['#' + id, true], 'Cold link to ' + id);
   }
+
+  // Some touch tablets report their final dimensions before even the first script runs.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(pauseFrames);
+  await page.goto('https://site.test/');
+  assert.ok(await page.locator('h1').evaluate(shown));
+  assert.equal(await page.locator('video').getAttribute('src'), null);
+  await page.evaluate(() => window.resumeFrames());
+  await page.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
   await page.close();
 }
 
