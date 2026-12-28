@@ -462,11 +462,14 @@ async function checkIntroStartup(browser, serve) {
   allowStyle();
   await slow.waitForLoadState('domcontentloaded');
   // A stalled font may briefly postpone the artwork, but never the heading.
+  const fonts = () => slow.locator('h1, .primary').evaluateAll((els) => els.map((el) => getComputedStyle(el).fontFamily));
   assert.ok(await slow.locator('h1').evaluate(shown));
+  assert.deepEqual(await fonts(), ['system-ui, sans-serif', 'system-ui, sans-serif']);
   await slow.locator('.stage').waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await slow.evaluate(() => document.fonts.status), 'loading');
   allowFont();
   await slow.evaluate(() => document.fonts.ready);
+  assert.deepEqual(await fonts(), ['Geist, system-ui, sans-serif', 'Geist, system-ui, sans-serif']);
   await slow.close();
 }
 

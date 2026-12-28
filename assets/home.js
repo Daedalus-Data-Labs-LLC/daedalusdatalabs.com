@@ -70,12 +70,10 @@
         });
       }
 
-      // Firefox may draw the button before its label. Only the artwork waits for the
-      // heading font, and a slow or missing font must never hold up the page.
-      const heading = '520 1em Geist';
-      if (root.dataset.startup !== 'initial' || !document.fonts || document.fonts.check(heading)) return addArtwork();
+      // Only the artwork waits for fonts. A stalled request must not hold it indefinitely.
+      if (root.dataset.startup !== 'initial' || !root.dataset.font) return addArtwork();
       const limit = new Promise((resolve) => setTimeout(resolve, 300));
-      Promise.race([document.fonts.load(heading), limit]).then(addArtwork, addArtwork);
+      Promise.race([document.fonts.ready, limit]).then(addArtwork);
     }
     if (sized) onResize();
     else window.addEventListener('resize', onResize);
