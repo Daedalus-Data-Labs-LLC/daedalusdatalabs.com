@@ -32,13 +32,22 @@
       if (scrollY) showPage();
       else window.addEventListener('scroll', showPage);
 
-      // Give text and navigation one frame before adding artwork and starting playback.
-      requestAnimationFrame(() => {
+      function addArtwork() {
+        // Give text and navigation one frame before drawing artwork and starting playback.
         requestAnimationFrame(() => {
-          showPage();
-          intro(!scrollY && root.dataset.theme === initialTheme);
+          requestAnimationFrame(() => {
+            showPage();
+            intro(!scrollY && root.dataset.theme === initialTheme);
+          });
         });
-      });
+      }
+
+      // Firefox may draw the button before its label. Only the artwork waits for the
+      // heading font, and a slow or missing font must never hold up the page.
+      const heading = '520 1em Geist';
+      if (root.dataset.startup !== 'initial' || !document.fonts || document.fonts.check(heading)) return addArtwork();
+      const limit = new Promise((resolve) => setTimeout(resolve, 300));
+      Promise.race([document.fonts.load(heading), limit]).then(addArtwork, addArtwork);
     }
     if (sized) onResize();
     else window.addEventListener('resize', onResize);

@@ -344,6 +344,37 @@ async function checkIntroStartup(browser, serve) {
   await page.evaluate(() => window.resumeFrames());
   await page.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
   await page.close();
+
+  // Firefox can show the unstyled mark at full viewport width if the parser
+  // reaches the body while the shared stylesheet is still in flight.
+  const slow = await browser.newPage({ viewport: { width: 980, height: 1153 }, hasTouch: true });
+  let allowStyle, allowFont;
+  const style = new Promise((resolve) => {
+    allowStyle = resolve;
+  });
+  const font = new Promise((resolve) => {
+    allowFont = resolve;
+  });
+  await slow.route('**/*', async (route) => {
+    if (new URL(route.request().url()).pathname === '/assets/site.css') await style;
+    if (route.request().resourceType() === 'font') await font;
+    return serve(route);
+  });
+  const loaded = slow.goto('https://site.test/', { waitUntil: 'domcontentloaded' });
+  await slow.waitForFunction(() => document.querySelector('link[href*="home.css"]')?.sheet, null, {
+    polling: 20,
+    timeout: 3000
+  });
+  assert.equal(await slow.locator('body').count(), 0, 'Parsed the page before its styles were available');
+  allowStyle();
+  await loaded;
+  // A stalled font may briefly postpone the artwork, but never the heading.
+  assert.ok(await slow.locator('h1').evaluate(shown));
+  await slow.locator('.stage').waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await slow.evaluate(() => document.fonts.status), 'loading');
+  allowFont();
+  await slow.evaluate(() => document.fonts.ready);
+  await slow.close();
 }
 
 async function check() {

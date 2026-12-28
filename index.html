@@ -52,13 +52,16 @@
       ) {
         document.documentElement.dataset.startup = 'pending';
       }
+    </script>
+    <link rel="stylesheet" href="/assets/site.css?v=12" />
+    <link rel="stylesheet" href="/assets/home.css?v=13" />
+    <script>
+      // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
       try {
         if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
     </script>
-    <link rel="stylesheet" href="/assets/site.css?v=12" />
     <script defer src="/assets/site.js?v=12"></script>
-    <link rel="stylesheet" href="/assets/home.css?v=13" />
     <script defer src="/assets/home.js?v=12"></script>
   </head>
   <body id="top">
@@ -71,7 +74,7 @@
     <header class="nav">
       <div class="wrap masthead">
         <a class="brand" href="#top" aria-label="Daedalus Data Labs home"
-          ><svg class="mark" viewBox="0 0 42 40" aria-hidden="true">
+          ><svg class="mark" width="42" height="40" viewBox="0 0 42 40" aria-hidden="true">
             <path
               fill="currentColor"
               d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"
