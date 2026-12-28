@@ -62,6 +62,31 @@ async function checkContactNavigation(page) {
   }
 
   const contact = page.locator('.contact-link');
+  // A tablet toolbar can move the bottom of the page away from a direct
+  // link. At 1024 × 1600, Sterling and Contact initially share that limit.
+  for (const [width, height] of [[820, 1180], [980, 1260], [1024, 1366], [1024, 1600]]) {
+    // Start a new document so the last manual scroll can't anchor this resize.
+    await page.goto('about:blank');
+    await page.setViewportSize({ width, height });
+    await page.goto('https://site.test/#contact');
+    await page.evaluate(() => document.fonts.ready);
+    await expectSection('#contact');
+    const before = await page.evaluate(() => scrollY);
+    await page.setViewportSize({ width, height: height - 126 });
+    await expectSection('#contact');
+    assert.equal(await page.evaluate(() => scrollY), before, 'Resize moved the page at ' + width);
+    const visible = await contact.evaluate((link) => {
+      const button = link.getBoundingClientRect();
+      const center = document.elementFromPoint(button.x + button.width / 2, button.y + button.height / 2);
+      const rect = document.querySelector('#contact').getBoundingClientRect();
+      const header = link.closest('header').getBoundingClientRect();
+      return link.contains(center) && rect.top >= header.bottom && rect.bottom <= innerHeight;
+    });
+    assert.ok(visible, 'Contact button or address obscured at ' + width);
+    await page.locator('#sterling').evaluate((section) => section.scrollIntoView());
+    await expectSection('#sterling');
+  }
+
   for (const [width, height] of [[912, 1368], [1024, 1366], [820, 1180], [1180, 820]]) {
     await page.setViewportSize({ width, height });
     await page.goto('https://site.test/');
@@ -86,6 +111,13 @@ async function checkContactNavigation(page) {
   await expectSection('#sterling');
   await contact.tap();
   await expectSection('#contact');
+  await page.setViewportSize({ width: 1080, height: 1794 });
+  await expectSection('#contact');
+  // The whole Agora section now fits above the usual scroll marker.
+  await page.locator('#agora').evaluate((section) => section.scrollIntoView());
+  await expectSection('#agora');
+  await page.evaluate(() => scrollBy(0, 40));
+  await expectSection('#agora');
 }
 
 async function checkTouchGrade(page) {
