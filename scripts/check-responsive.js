@@ -198,10 +198,27 @@ async function checkIntroStartup(browser, serve) {
   assert.equal(await video.getAttribute('src'), null, 'Intro started without a viewport');
   const opacity = await frame.locator('h1').evaluate((el) => getComputedStyle(el).opacity);
   assert.equal(opacity, '1', 'The first frame starts with invisible text');
+  // A usable viewport can arrive before Firefox schedules the first frame.
+  await frame.evaluate(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    const queue = [];
+    window.requestAnimationFrame = (callback) => queue.push(callback);
+    window.resumeFrames = () => {
+      window.requestAnimationFrame = next;
+      queue.forEach((callback) => next(callback));
+    };
+    window.addEventListener('resize', () => {
+      window.resized = innerWidth > 0;
+    });
+  });
   await page.locator('iframe').evaluate((el) => {
     el.width = 820;
     el.height = 1180;
   });
+  await frame.waitForFunction(() => window.resized, null, { polling: 20, timeout: 3000 });
+  assert.equal(await video.getAttribute('src'), null, 'Intro started before the first visible frame');
+  assert.ok(await frame.locator('.replay').isHidden(), 'Playback control appeared without the movie');
+  await frame.evaluate(() => window.resumeFrames());
   await video.waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await video.getAttribute('src'), '/assets/studio/emblem.mp4');
   for (const selector of ['.stage', '#meridian', '.gauge', '.cards']) {

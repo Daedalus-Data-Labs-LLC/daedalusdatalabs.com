@@ -2,31 +2,35 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   // Firefox can load a tablet tab at 0 × 0 before the browser is ready to draw.
-  if (!innerWidth || !innerHeight) {
+  function firstLayout() {
+    if (innerWidth && innerHeight) return intro();
+
     const hash = location.hash;
     const root = document.documentElement;
+    const initialTheme = root.dataset.theme;
     const home = !hash || hash === '#top';
     if (home) root.dataset.startup = 'initial';
 
-    window.addEventListener('resize', function firstLayout() {
+    window.addEventListener('resize', function onResize() {
       if (!innerWidth || !innerHeight) return;
-      window.removeEventListener('resize', firstLayout);
-      if (home) {
-        // Give the text, links and score a frame before drawing decorative layers.
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            root.dataset.startup = 'ready';
-          });
-        });
-      } else if (location.hash === hash) {
-        // The browser may have resolved the fragment against the zero-size layout.
-        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+      window.removeEventListener('resize', onResize);
+      if (!home) {
+        // Firefox may have resolved the link against the zero-size layout.
+        if (location.hash === hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+        return intro(false);
       }
+      // Give text and navigation one frame before adding the artwork and starting playback.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.dataset.startup = 'ready';
+          intro(root.dataset.theme === initialTheme);
+        });
+      });
     });
   }
 
   // Keep the still image as the fallback whenever video is unavailable.
-  function intro() {
+  function intro(shouldAutoplay = true) {
     const film = document.querySelector('.film video');
     const button = document.querySelector('.replay');
     if (!film.canPlayType('video/mp4')) return;
@@ -87,6 +91,7 @@
     document.addEventListener('themechange', reset);
     reduced.addEventListener('change', reset);
     reset();
+    if (!shouldAutoplay) return;
     window.addEventListener('resize', autoplay);
     document.addEventListener('visibilitychange', autoplay);
     autoplay();
@@ -191,7 +196,7 @@
     return () => select(index, true);
   }
 
-  intro();
+  firstLayout();
   trade();
   const startDial = instrument();
   if ('IntersectionObserver' in window && !reduced.matches) {
