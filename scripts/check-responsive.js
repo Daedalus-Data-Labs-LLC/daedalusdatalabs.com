@@ -181,7 +181,12 @@ async function checkInitialWidth(browser, serve) {
 }
 
 async function checkIntroStartup(browser, serve) {
-  const page = await browser.newPage({ viewport: { width: 820, height: 1180 } });
+  const page = await browser.newPage({ viewport: { width: 820, height: 1180 }, hasTouch: true });
+  const artwork = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/assets/studio/')) artwork.push(path);
+  });
   await page.route('**/*', serve);
   // Drive the media events without requiring an H.264 decoder in the test browser.
   await page.addInitScript(() => {
@@ -195,11 +200,13 @@ async function checkIntroStartup(browser, serve) {
   const video = frame.locator('.film video');
   const visibility = () => video.evaluate((el) => getComputedStyle(el).visibility);
   assert.deepEqual(await frame.evaluate(() => [innerWidth, innerHeight]), [0, 0]);
+  assert.equal(await frame.locator('main').boundingBox(), null, 'Laid out the homepage without a viewport');
+  assert.deepEqual(artwork, [], 'Requested artwork without a viewport');
   assert.equal(await video.getAttribute('src'), null, 'Intro started without a viewport');
   const opacity = await frame.locator('h1').evaluate((el) => getComputedStyle(el).opacity);
   assert.equal(opacity, '1', 'The first frame starts with invisible text');
   // A usable viewport can arrive before Firefox schedules the first frame.
-  await frame.evaluate(() => {
+  function pauseFrames() {
     const next = window.requestAnimationFrame.bind(window);
     const queue = [];
     window.requestAnimationFrame = (callback) => queue.push(callback);
@@ -210,19 +217,38 @@ async function checkIntroStartup(browser, serve) {
     window.addEventListener('resize', () => {
       window.resized = innerWidth > 0;
     });
-  });
-  await page.locator('iframe').evaluate((el) => {
-    el.width = 820;
-    el.height = 1180;
-  });
-  await frame.waitForFunction(() => window.resized, null, { polling: 20, timeout: 3000 });
+  }
+  async function openTablet(tab) {
+    await tab.evaluate(pauseFrames);
+    await page.locator('iframe').evaluate((el) => {
+      el.width = 820;
+      el.height = 1180;
+    });
+    await tab.waitForFunction(() => window.resized, null, { polling: 20, timeout: 3000 });
+  }
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  await openTablet(frame);
+  await frame.evaluate(() => document.fonts.ready);
+  const layout = () =>
+    frame.evaluate(() =>
+      Array.from(document.querySelectorAll('header, h1, .primary, .product, footer'), (el) => [
+        el.offsetTop,
+        el.offsetHeight
+      ])
+    );
+  const firstLayout = await layout();
+  for (const selector of ['.nav', 'h1', '.primary']) {
+    assert.ok(await frame.locator(selector).evaluate(shown), selector + ' missing on the first frame');
+  }
+  assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'Only the still should load with the first frame');
   assert.equal(await video.getAttribute('src'), null, 'Intro started before the first visible frame');
   assert.ok(await frame.locator('.replay').isHidden(), 'Playback control appeared without the movie');
   await frame.evaluate(() => window.resumeFrames());
   await video.waitFor({ state: 'visible', timeout: 3000 });
+  assert.deepEqual(await layout(), firstLayout, 'Artwork shifted the text or product sections');
   assert.equal(await video.getAttribute('src'), '/assets/studio/emblem.mp4');
   for (const selector of ['.stage', '#meridian', '.gauge', '.cards']) {
-    assert.ok(await frame.locator(selector).isVisible(), selector + ' did not appear on startup');
+    assert.ok(await frame.locator(selector).evaluate(shown), selector + ' did not appear on startup');
   }
   // Firefox WebRender failed to compile the SVG drop shadow on Android tablets.
   const handFilter = await frame.locator('.gauge .hand').evaluate((hand) => getComputedStyle(hand).filter);
@@ -240,6 +266,50 @@ async function checkIntroStartup(browser, serve) {
   assert.match(await frame.locator('.stage').evaluate((el) => getComputedStyle(el).backgroundImage), /emblem\.webp/);
   await frame.locator('.replay').click();
   assert.equal(await visibility(), 'visible', 'Replay did not show the video');
+
+  // A restored scroll position must show the requested content even with frames paused.
+  await page.setContent('<iframe width="0" height="0" src="https://site.test/"></iframe>');
+  const restored = page.frames()[1];
+  await openTablet(restored);
+  await restored.evaluate(() => document.getElementById('agora').scrollIntoView({ behavior: 'instant' }));
+  await restored.waitForFunction(
+    () => document.getElementById('agora').checkVisibility({ opacityProperty: true }),
+    null,
+    { polling: 20, timeout: 3000 }
+  );
+  await restored.evaluate(() => window.resumeFrames());
+
+  // A slow deferred script can arrive after the tab has already received its only resize.
+  let release;
+  const waiting = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    '**/assets/home.js*',
+    async (route) => {
+      await waiting;
+      await route.fallback();
+    },
+    { times: 1 }
+  );
+  await page.setContent('<iframe width="0" height="0" src="https://site.test/"></iframe>', {
+    waitUntil: 'domcontentloaded'
+  });
+  const delayed = page.frames()[1];
+  await delayed.locator('h1').waitFor({ state: 'attached' });
+  await openTablet(delayed);
+  // The resize event can fire before any text has actually been painted.
+  await delayed.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0, null, {
+    polling: 20,
+    timeout: 3000
+  });
+  assert.ok(await delayed.locator('.primary').evaluate(shown));
+  release();
+  await delayed.waitForLoadState('domcontentloaded');
+  assert.ok(await delayed.locator('#meridian').evaluate(shown), 'Late script hid visible content');
+  await delayed.evaluate(() => window.resumeFrames());
+  await delayed.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await delayed.evaluate(() => document.documentElement.dataset.startup), 'ready');
 
   // An anchor resolved in a zero-size tab can be thousands of pixels off after reflow.
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -264,7 +334,50 @@ async function checkIntroStartup(browser, serve) {
     }, id);
     assert.deepEqual(result, ['#' + id, true], 'Cold link to ' + id);
   }
+
+  // Some touch tablets report their final dimensions before even the first script runs.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(pauseFrames);
+  await page.goto('https://site.test/');
+  assert.ok(await page.locator('h1').evaluate(shown));
+  assert.equal(await page.locator('video').getAttribute('src'), null);
+  await page.evaluate(() => window.resumeFrames());
+  await page.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
   await page.close();
+
+  // Firefox can show the unstyled mark at full viewport width if the parser
+  // reaches the body while the shared stylesheet is still in flight.
+  const slow = await browser.newPage({ viewport: { width: 980, height: 1153 }, hasTouch: true });
+  let allowStyle, allowFont;
+  const style = new Promise((resolve) => {
+    allowStyle = resolve;
+  });
+  const font = new Promise((resolve) => {
+    allowFont = resolve;
+  });
+  await slow.route('**/*', async (route) => {
+    if (new URL(route.request().url()).pathname === '/assets/site.css') await style;
+    if (route.request().resourceType() === 'font') await font;
+    return serve(route);
+  });
+  await slow.goto('https://site.test/', { waitUntil: 'commit' });
+  await slow.waitForFunction(() => document.querySelector('link[href*="home.css"]')?.sheet, null, {
+    polling: 20,
+    timeout: 3000
+  });
+  assert.equal(await slow.locator('body').count(), 0, 'Parsed the page before its styles were available');
+  allowStyle();
+  await slow.waitForLoadState('domcontentloaded');
+  // A stalled font may briefly postpone the artwork, but never the heading.
+  const fonts = () => slow.locator('h1, .primary').evaluateAll((els) => els.map((el) => getComputedStyle(el).fontFamily));
+  assert.ok(await slow.locator('h1').evaluate(shown));
+  assert.deepEqual(await fonts(), ['system-ui, sans-serif', 'system-ui, sans-serif']);
+  await slow.locator('.stage').waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await slow.evaluate(() => document.fonts.status), 'loading');
+  allowFont();
+  await slow.evaluate(() => document.fonts.ready);
+  assert.deepEqual(await fonts(), ['Geist, system-ui, sans-serif', 'Geist, system-ui, sans-serif']);
+  await slow.close();
 }
 
 async function check() {

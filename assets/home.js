@@ -3,30 +3,52 @@
 
   // Firefox can load a tablet tab at 0 × 0 before the browser is ready to draw.
   function firstLayout() {
-    if (innerWidth && innerHeight) return intro();
+    const root = document.documentElement;
+    const sized = innerWidth > 0 && innerHeight > 0;
+    if (sized && !root.dataset.startup) return intro();
 
     const hash = location.hash;
-    const root = document.documentElement;
     const initialTheme = root.dataset.theme;
     const home = !hash || hash === '#top';
-    if (home) root.dataset.startup = 'initial';
+    // A late script must not hide content that is already on screen.
+    const unpainted = 'PerformancePaintTiming' in window && !performance.getEntriesByType('paint').length;
+    if (home && (!sized || unpainted)) root.dataset.startup = 'initial';
 
-    window.addEventListener('resize', function onResize() {
+    function showPage() {
+      root.dataset.startup = 'ready';
+      window.removeEventListener('scroll', showPage);
+    }
+
+    function onResize() {
       if (!innerWidth || !innerHeight) return;
       window.removeEventListener('resize', onResize);
       if (!home) {
+        showPage();
         // Firefox may have resolved the link against the zero-size layout.
         if (location.hash === hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
         return intro(false);
       }
-      // Give text and navigation one frame before adding the artwork and starting playback.
-      requestAnimationFrame(() => {
+      // A restored tab can already be scrolled past the intro.
+      if (scrollY) showPage();
+      else window.addEventListener('scroll', showPage);
+
+      function addArtwork() {
+        // Give text and navigation one frame before drawing artwork and starting playback.
         requestAnimationFrame(() => {
-          root.dataset.startup = 'ready';
-          intro(root.dataset.theme === initialTheme);
+          requestAnimationFrame(() => {
+            showPage();
+            intro(!scrollY && root.dataset.theme === initialTheme);
+          });
         });
-      });
-    });
+      }
+
+      // Only the artwork waits for fonts. A stalled request must not hold it indefinitely.
+      if (root.dataset.startup !== 'initial' || !root.dataset.font) return addArtwork();
+      const limit = new Promise((resolve) => setTimeout(resolve, 300));
+      Promise.race([document.fonts.ready, limit]).then(addArtwork);
+    }
+    if (sized) onResize();
+    else window.addEventListener('resize', onResize);
   }
 
   // Keep the still image as the fallback whenever video is unavailable.
@@ -205,6 +227,8 @@
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           entrance.unobserve(entry.target);
+          // Keep the final score and copy in place if they are already in the opening viewport.
+          if (document.documentElement.dataset.startup === 'initial') continue;
           if (entry.target.matches('.instrument')) startDial();
           else entry.target.classList.add('seen');
         }

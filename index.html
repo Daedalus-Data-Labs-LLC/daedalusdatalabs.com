@@ -41,15 +41,38 @@
     <link rel="icon" href="/assets/favicon-16.png?v=2" sizes="16x16" type="image/png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=4" />
     <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/geist-latin.woff2" crossorigin />
-    <link rel="stylesheet" href="/assets/site.css?v=12" />
     <script>
+      // Firefox can use a desktop layout on a touch tablet without reporting a coarse pointer.
+      if (
+        !innerWidth ||
+        !innerHeight ||
+        ((!location.hash || location.hash === '#top') &&
+          navigator.maxTouchPoints > 0 &&
+          matchMedia('(min-width: 761px) and (hover: none)').matches)
+      ) {
+        document.documentElement.dataset.startup = 'pending';
+      }
+    </script>
+    <link rel="stylesheet" href="/assets/site.css?v=12" />
+    <link rel="stylesheet" href="/assets/home.css?v=13" />
+    <script>
+      // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
       try {
         if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
+      // On a busy tablet even a brief web font block can leave several frames without text.
+      if (document.documentElement.dataset.startup && document.fonts) {
+        const heading = '520 1em Geist';
+        if (!document.fonts.check(heading)) {
+          const root = document.documentElement;
+          root.dataset.font = 'pending';
+          const finish = () => delete root.dataset.font;
+          document.fonts.load(heading).then(finish, finish);
+        }
+      }
     </script>
     <script defer src="/assets/site.js?v=12"></script>
-    <link rel="stylesheet" href="/assets/home.css?v=12" />
-    <script defer src="/assets/home.js?v=11"></script>
+    <script defer src="/assets/home.js?v=12"></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -61,7 +84,7 @@
     <header class="nav">
       <div class="wrap masthead">
         <a class="brand" href="#top" aria-label="Daedalus Data Labs home"
-          ><svg class="mark" viewBox="0 0 42 40" aria-hidden="true">
+          ><svg class="mark" width="42" height="40" viewBox="0 0 42 40" aria-hidden="true">
             <path
               fill="currentColor"
               d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"
