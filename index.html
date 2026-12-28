@@ -60,6 +60,16 @@
       try {
         if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
+      // On a busy tablet even a brief web font block can leave several frames without text.
+      if (document.documentElement.dataset.startup && document.fonts) {
+        const heading = '520 1em Geist';
+        if (!document.fonts.check(heading)) {
+          const root = document.documentElement;
+          root.dataset.font = 'pending';
+          const finish = () => delete root.dataset.font;
+          document.fonts.load(heading).then(finish, finish);
+        }
+      }
     </script>
     <script defer src="/assets/site.js?v=12"></script>
     <script defer src="/assets/home.js?v=12"></script>

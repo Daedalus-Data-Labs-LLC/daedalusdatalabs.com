@@ -1034,6 +1034,11 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* Keep the heading and button labels readable while the brand font loads. */
+html[data-font='pending'] body {
+  font-family: system-ui, sans-serif;
+}
+
 /* On the first visible frame keep the layout, but paint the navigation and intro first. */
 html[data-startup] .intro > * {
   animation: none;
