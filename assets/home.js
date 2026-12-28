@@ -1,8 +1,36 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // The poster and all product content are usable before the first frame arrives.
-  function intro() {
+  // Firefox can load a tablet tab at 0 × 0 before the browser is ready to draw.
+  function firstLayout() {
+    if (innerWidth && innerHeight) return intro();
+
+    const hash = location.hash;
+    const root = document.documentElement;
+    const initialTheme = root.dataset.theme;
+    const home = !hash || hash === '#top';
+    if (home) root.dataset.startup = 'initial';
+
+    window.addEventListener('resize', function onResize() {
+      if (!innerWidth || !innerHeight) return;
+      window.removeEventListener('resize', onResize);
+      if (!home) {
+        // Firefox may have resolved the link against the zero-size layout.
+        if (location.hash === hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+        return intro(false);
+      }
+      // Give text and navigation one frame before adding the artwork and starting playback.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.dataset.startup = 'ready';
+          intro(root.dataset.theme === initialTheme);
+        });
+      });
+    });
+  }
+
+  // Keep the still image as the fallback whenever video is unavailable.
+  function intro(shouldAutoplay = true) {
     const film = document.querySelector('.film video');
     const button = document.querySelector('.replay');
     if (!film.canPlayType('video/mp4')) return;
@@ -12,7 +40,19 @@
       button.setAttribute('aria-label', text + ' the Daedalus animation');
     }
 
+    function cancelAutoplay() {
+      window.removeEventListener('resize', autoplay);
+      document.removeEventListener('visibilitychange', autoplay);
+    }
+
+    function autoplay() {
+      if (document.hidden || !innerWidth || !innerHeight) return;
+      cancelAutoplay();
+      if ((!location.hash || location.hash === '#top') && !navigator.connection?.saveData) play();
+    }
+
     function reset() {
+      cancelAutoplay();
       film.pause();
       film.classList.remove('playing');
       film.removeAttribute('src');
@@ -28,6 +68,7 @@
     }
 
     button.addEventListener('click', () => {
+      cancelAutoplay();
       if (film.paused) play();
       else film.pause();
     });
@@ -38,7 +79,11 @@
     film.addEventListener('pause', () => {
       if (film.hasAttribute('src')) label(film.ended ? 'Replay' : 'Resume');
     });
-    film.addEventListener('ended', () => label('Replay'));
+    film.addEventListener('ended', () => {
+      // Return to the matching still even if Android releases the last video frame.
+      film.classList.remove('playing');
+      label('Replay');
+    });
     film.addEventListener('error', () => {
       button.hidden = true;
       film.classList.remove('playing');
@@ -46,7 +91,10 @@
     document.addEventListener('themechange', reset);
     reduced.addEventListener('change', reset);
     reset();
-    if ((!location.hash || location.hash === '#top') && !navigator.connection?.saveData) play();
+    if (!shouldAutoplay) return;
+    window.addEventListener('resize', autoplay);
+    document.addEventListener('visibilitychange', autoplay);
+    autoplay();
   }
 
   function trade() {
@@ -148,7 +196,7 @@
     return () => select(index, true);
   }
 
-  intro();
+  firstLayout();
   trade();
   const startDial = instrument();
   if ('IntersectionObserver' in window && !reduced.matches) {

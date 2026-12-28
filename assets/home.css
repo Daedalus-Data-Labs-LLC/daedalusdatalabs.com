@@ -750,6 +750,13 @@ input[type='range']::-moz-range-thumb {
   color: var(--muted);
   max-width: 52ch;
 }
+/* The moving parts of the emblem reach farther left than the still image. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .hero .intro p {
+    width: 33vw;
+    text-wrap: balance;
+  }
+}
 @media (min-width: 761px) and (min-aspect-ratio: 19/10) {
   .hero .film {
     max-width: calc(122svh - 40px);
@@ -1017,4 +1024,23 @@ input[type='range']::-moz-range-thumb {
   .card {
     transition: transform 0.35s var(--ease);
   }
+}
+
+/* Start zero-size tabs with a readable first frame. Keep all the layout space. */
+html[data-startup] .intro > * {
+  animation: none;
+}
+html[data-startup='initial'] .hero,
+html[data-startup='initial'] #meridian::before {
+  background-image: none;
+}
+html[data-startup='initial'] .gauge,
+html[data-startup='initial'] .gauge::before {
+  background: #f4f3ef;
+  box-shadow: none;
+}
+html[data-startup='initial'] .film,
+html[data-startup='initial'] .film video,
+html[data-startup='initial'] .cards {
+  visibility: hidden;
 }

@@ -180,6 +180,93 @@ async function checkInitialWidth(browser, serve) {
   await page.close();
 }
 
+async function checkIntroStartup(browser, serve) {
+  const page = await browser.newPage({ viewport: { width: 820, height: 1180 } });
+  await page.route('**/*', serve);
+  // Drive the media events without requiring an H.264 decoder in the test browser.
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.canPlayType = () => 'probably';
+    HTMLMediaElement.prototype.play = async function () {
+      this.dispatchEvent(new Event('playing'));
+    };
+  });
+  await page.setContent('<iframe width="0" height="0" src="https://site.test/"></iframe>');
+  const frame = page.frames()[1];
+  const video = frame.locator('.film video');
+  const visibility = () => video.evaluate((el) => getComputedStyle(el).visibility);
+  assert.deepEqual(await frame.evaluate(() => [innerWidth, innerHeight]), [0, 0]);
+  assert.equal(await video.getAttribute('src'), null, 'Intro started without a viewport');
+  const opacity = await frame.locator('h1').evaluate((el) => getComputedStyle(el).opacity);
+  assert.equal(opacity, '1', 'The first frame starts with invisible text');
+  // A usable viewport can arrive before Firefox schedules the first frame.
+  await frame.evaluate(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    const queue = [];
+    window.requestAnimationFrame = (callback) => queue.push(callback);
+    window.resumeFrames = () => {
+      window.requestAnimationFrame = next;
+      queue.forEach((callback) => next(callback));
+    };
+    window.addEventListener('resize', () => {
+      window.resized = innerWidth > 0;
+    });
+  });
+  await page.locator('iframe').evaluate((el) => {
+    el.width = 820;
+    el.height = 1180;
+  });
+  await frame.waitForFunction(() => window.resized, null, { polling: 20, timeout: 3000 });
+  assert.equal(await video.getAttribute('src'), null, 'Intro started before the first visible frame');
+  assert.ok(await frame.locator('.replay').isHidden(), 'Playback control appeared without the movie');
+  await frame.evaluate(() => window.resumeFrames());
+  await video.waitFor({ state: 'visible', timeout: 3000 });
+  assert.equal(await video.getAttribute('src'), '/assets/studio/emblem.mp4');
+  for (const selector of ['.stage', '#meridian', '.gauge', '.cards']) {
+    assert.ok(await frame.locator(selector).isVisible(), selector + ' did not appear on startup');
+  }
+  // Firefox WebRender failed to compile the SVG drop shadow on Android tablets.
+  const handFilter = await frame.locator('.gauge .hand').evaluate((hand) => getComputedStyle(hand).filter);
+  assert.equal(handFilter, 'none', 'Keep the dial pointer shadow in the SVG geometry');
+  for (const width of [768, 820, 900, 980, 981, 1024, 1180]) {
+    await page.locator('iframe').evaluate((el, w) => (el.width = w), width);
+    const gap = await frame.evaluate(() => {
+      const text = document.querySelector('.hero .intro p').getBoundingClientRect();
+      return document.querySelector('.film').getBoundingClientRect().left - text.right;
+    });
+    assert.ok(gap >= -0.5, 'Intro text overlaps the moving emblem at ' + width);
+  }
+  await video.dispatchEvent('ended');
+  assert.equal(await visibility(), 'hidden', 'The last video frame still covers the emblem');
+  assert.match(await frame.locator('.stage').evaluate((el) => getComputedStyle(el).backgroundImage), /emblem\.webp/);
+  await frame.locator('.replay').click();
+  assert.equal(await visibility(), 'visible', 'Replay did not show the video');
+
+  // An anchor resolved in a zero-size tab can be thousands of pixels off after reflow.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const id of ['meridian', 'agora', 'sterling', 'contact']) {
+    await page.setContent(`<iframe width="0" height="0" src="https://site.test/#${id}"></iframe>`);
+    const linked = page.frames()[1];
+    await linked.evaluate(() => document.fonts.ready);
+    // Reproduce Firefox's saved offset even in browsers that defer anchor navigation.
+    await linked.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.locator('iframe').evaluate((el) => {
+      el.width = 980;
+      el.height = 1153;
+    });
+    await linked.waitForFunction(() => innerWidth === 980);
+    await linked.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    );
+    const result = await linked.evaluate((target) => {
+      const rect = document.getElementById(target).getBoundingClientRect();
+      const bottom = document.querySelector('header').getBoundingClientRect().bottom;
+      return [document.querySelector('.links a[aria-current]')?.hash, rect.top >= bottom - 1 && rect.top < innerHeight];
+    }, id);
+    assert.deepEqual(result, ['#' + id, true], 'Cold link to ' + id);
+  }
+  await page.close();
+}
+
 async function check() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -195,7 +282,10 @@ async function check() {
         const file = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
         return route.fulfill({ path: path.join(__dirname, '..', file) });
       };
-      if (fonts === 'local') await checkInitialWidth(browser, serve);
+      if (fonts === 'local') {
+        await checkInitialWidth(browser, serve);
+        await checkIntroStartup(browser, serve);
+      }
       const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });
       await touch.route('**/*', serve);
       await checkContactNavigation(touch);
