@@ -33,8 +33,10 @@
 .app a {
   text-decoration: none;
 }
-.app a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .app a:hover {
+    text-decoration: underline;
+  }
 }
 .doc .meta,
 .doc .note {

@@ -74,6 +74,10 @@ video {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
+/* Filled controls reverse their text color. Keep the ring distinct from the page. */
+:is(.skip, .contact-link, .theme, .primary, .circle):focus-visible {
+  outline-color: var(--ink);
+}
 main:focus {
   outline: none;
 }
@@ -128,12 +132,20 @@ p {
   background: var(--ground);
   box-shadow: 0 1px transparent;
 }
+/* The pinned row already sits above the space reserved for section links.
+   Exclude it from the scroll offset when tabbing between its controls. */
+.nav:not(.unpinned) :is(a, button) {
+  scroll-margin-top: calc(-1 * var(--nav-height) - 1px);
+}
 .nav.unpinned {
   position: relative;
 }
 .nav.stuck,
 .doc-nav {
-  box-shadow: 0 1px var(--rule);
+  /* Cover a single exposed row above the header at fractional scroll offsets. */
+  box-shadow:
+    0 -1px var(--ground),
+    0 1px var(--rule);
 }
 .masthead,
 .links,
@@ -266,8 +278,10 @@ p {
 .back .arrow {
   transform: rotate(-45deg);
 }
-.back:hover .arrow {
-  transform: rotate(-45deg) translate(2px, -2px);
+@media (hover: hover) {
+  .back:hover .arrow {
+    transform: rotate(-45deg) translate(2px, -2px);
+  }
 }
 .foot {
   border-top: 1px solid var(--rule);
@@ -326,9 +340,11 @@ p {
   color: var(--ink);
   font-weight: 600;
 }
-.foot-cols a:hover,
-.foot-brand a:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .foot-cols a:hover,
+  .foot-brand a:hover {
+    text-decoration: underline;
+  }
 }
 @media (max-width: 760px) {
   :root {

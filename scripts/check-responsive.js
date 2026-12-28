@@ -88,6 +88,48 @@ async function checkContactNavigation(page) {
   await expectSection('#contact');
 }
 
+async function checkTouchGrade(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('https://site.test/#meridian');
+  await page.evaluate(() => document.fonts.ready);
+  const next = page.locator('.circle.next');
+  const fill = () => next.evaluate((button) => getComputedStyle(button).backgroundColor);
+  const idle = await fill();
+  await next.tap();
+  assert.equal(await page.locator('#score').innerText(), '5.3');
+  assert.equal(await fill(), idle, 'A tap left the grade button highlighted');
+}
+
+async function checkKeyboardFocus(page) {
+  for (const colorScheme of ['light', 'dark']) {
+    await page.goto('https://site.test/');
+    if (colorScheme === 'dark') await page.locator('.theme').click();
+    await page.mouse.move(1, 1);
+    await page.goto('https://site.test/#contact');
+    await page.waitForSelector('.contact-link[aria-current]');
+    const bottom = await page.evaluate(() => scrollY);
+    // Tab through the sticky header and into the hero in both themes.
+    for (const [from, to] of [
+      ['.links a[href="#sterling"]', '.contact-link'],
+      ['.theme', '.primary']
+    ]) {
+      await page.locator(from).focus();
+      await page.keyboard.press('Tab');
+      if (to === '.contact-link') {
+        assert.equal(await page.evaluate(() => scrollY), bottom, 'Tab moved the page behind the sticky header');
+        assert.equal(await page.locator(to).getAttribute('aria-current'), 'location');
+      }
+      const ring = await page.locator(to).evaluate((el) => ({
+        visible: el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none',
+        color: getComputedStyle(el).outlineColor,
+        ground: getComputedStyle(document.body).backgroundColor
+      }));
+      assert.ok(ring.visible, 'No keyboard focus on ' + to);
+      assert.notEqual(ring.color, ring.ground, 'Invisible focus on ' + to + ' in ' + colorScheme + ' mode');
+    }
+  }
+}
+
 async function check() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
@@ -106,10 +148,12 @@ async function check() {
       const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });
       await touch.route('**/*', serve);
       await checkContactNavigation(touch);
+      await checkTouchGrade(touch);
       await touch.close();
 
       const page = await browser.newPage({ reducedMotion: 'reduce' });
       await page.route('**/*', serve);
+      await checkKeyboardFocus(page);
       for (const route of pages) {
         for (const width of widths) {
           await page.setViewportSize({ width, height: 740 });

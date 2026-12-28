@@ -62,17 +62,19 @@ h2 {
     background 0.3s,
     transform 0.4s var(--ease);
 }
-.primary:hover {
-  transform: translateY(-2px);
-}
 .primary:after {
   display: none;
 }
 .primary .arrow {
   transform: rotate(135deg);
 }
-.primary:hover .arrow {
-  transform: translateY(3px) rotate(135deg);
+@media (hover: hover) {
+  .primary:hover {
+    transform: translateY(-2px);
+  }
+  .primary:hover .arrow {
+    transform: translateY(3px) rotate(135deg);
+  }
 }
 .film {
   width: 58%;
@@ -118,8 +120,10 @@ h2 {
   height: 18px;
   transition: transform 0.7s var(--ease);
 }
-.replay:hover svg {
-  transform: rotate(-300deg);
+@media (hover: hover) {
+  .replay:hover svg {
+    transform: rotate(-300deg);
+  }
 }
 .film video {
   width: 100%;
@@ -460,9 +464,11 @@ details[open] > summary:after {
     order: -1;
   }
 }
-.circle:hover {
-  background: var(--ink);
-  color: var(--ground);
+@media (hover: hover) {
+  .circle:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
 }
 [data-theme='dark'] #meridian {
   background: #101d31;
@@ -637,6 +643,7 @@ input[type='range']::-moz-range-thumb {
   height: 20px;
   border-radius: 50%;
   background: #f4f3ef;
+  box-shadow: 0 0 0 6px #ffffff19;
   border: 0;
 }
 .cards {
