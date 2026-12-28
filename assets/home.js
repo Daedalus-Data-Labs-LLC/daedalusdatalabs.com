@@ -1,15 +1,16 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Firefox can load a tablet tab at 0 × 0 before the browser is ready to draw.
+  // Firefox can report a zero-size or one-pixel viewport while attaching the tab.
   function firstLayout() {
     const root = document.documentElement;
-    const sized = innerWidth > 0 && innerHeight > 0;
+    const sized = innerWidth > 1 && innerHeight > 1;
     if (sized && !root.dataset.startup) return intro();
 
     const hash = location.hash;
     const initialTheme = root.dataset.theme;
     const home = !hash || hash === '#top';
+    if (home && root.dataset.startup === 'ready') return intro(!scrollY);
     // A late script must not hide content that is already on screen.
     const unpainted = 'PerformancePaintTiming' in window && !performance.getEntriesByType('paint').length;
     if (home && (!sized || unpainted)) root.dataset.startup = 'initial';
@@ -19,13 +20,40 @@
       window.removeEventListener('scroll', showPage);
     }
 
+    function restoreLink() {
+      const target = document.getElementById(hash.slice(1));
+      if (!target || location.hash !== hash) return;
+      const align = () => target.scrollIntoView({ behavior: 'instant' });
+      align();
+
+      // Firefox can replace a tablet layout with the phone width. Reflow can
+      // change scrollY too, so only cancel a jump made at the original width.
+      const position = scrollY;
+      const width = innerWidth;
+      const pending = new AbortController();
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (innerWidth === width && scrollY !== position) pending.abort();
+        },
+        { signal: pending.signal, passive: true }
+      );
+      window.addEventListener(
+        'resize',
+        () => {
+          pending.abort();
+          if (innerWidth !== width && location.hash === hash) align();
+        },
+        { signal: pending.signal, once: true }
+      );
+    }
+
     function onResize() {
-      if (!innerWidth || !innerHeight) return;
+      if (innerWidth <= 1 || innerHeight <= 1) return;
       window.removeEventListener('resize', onResize);
       if (!home) {
         showPage();
-        // Firefox may have resolved the link against the zero-size layout.
-        if (location.hash === hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+        restoreLink();
         return intro(false);
       }
       // A restored tab can already be scrolled past the intro.

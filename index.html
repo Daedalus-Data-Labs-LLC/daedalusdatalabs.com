@@ -44,35 +44,49 @@
     <script>
       // Firefox can use a desktop layout on a touch tablet without reporting a coarse pointer.
       if (
-        !innerWidth ||
-        !innerHeight ||
+        innerWidth <= 1 ||
+        innerHeight <= 1 ||
         ((!location.hash || location.hash === '#top') &&
           navigator.maxTouchPoints > 0 &&
-          matchMedia('(min-width: 761px) and (hover: none)').matches)
+          matchMedia('(hover: none)').matches)
       ) {
         document.documentElement.dataset.startup = 'pending';
       }
     </script>
     <link rel="stylesheet" href="/assets/site.css?v=12" />
-    <link rel="stylesheet" href="/assets/home.css?v=13" />
+    <link rel="stylesheet" href="/assets/home.css?v=14" />
     <script>
       // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
       try {
         if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
-      // On a busy tablet even a brief web font block can leave several frames without text.
-      if (document.documentElement.dataset.startup && document.fonts) {
+      if (document.documentElement.dataset.startup) {
+        const root = document.documentElement;
+        // Firefox can draw the icons without their labels while activating the preloaded font.
         const heading = '520 1em Geist';
-        if (!document.fonts.check(heading)) {
-          const root = document.documentElement;
+        if (document.fonts && !document.fonts.check(heading)) {
           root.dataset.font = 'pending';
           const finish = () => delete root.dataset.font;
           document.fonts.load(heading).then(finish, finish);
         }
+        // A slow or missing deferred script must not hold back the static artwork.
+        const showStill = () => {
+          if (root.dataset.startup !== 'pending') return;
+          if (innerWidth <= 1 || innerHeight <= 1) {
+            window.addEventListener('resize', showStill, { once: true });
+            return;
+          }
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              if (root.dataset.startup === 'pending') root.dataset.startup = 'ready';
+            });
+          });
+        };
+        document.addEventListener('readystatechange', showStill, { once: true });
       }
     </script>
     <script defer src="/assets/site.js?v=12"></script>
-    <script defer src="/assets/home.js?v=12"></script>
+    <script defer src="/assets/home.js?v=13"></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
