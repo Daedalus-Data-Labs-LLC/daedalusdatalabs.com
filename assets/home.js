@@ -1,18 +1,31 @@
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Firefox can resolve a section link while the tab is still 0 × 0.
-  // Restore it once, after the header and sections have their real dimensions.
-  if (location.hash && (!innerWidth || !innerHeight)) {
+  // Firefox can load a tablet tab at 0 × 0 before the browser is ready to draw.
+  if (!innerWidth || !innerHeight) {
     const hash = location.hash;
-    window.addEventListener('resize', function restoreSection() {
+    const root = document.documentElement;
+    const home = !hash || hash === '#top';
+    if (home) root.dataset.startup = 'initial';
+
+    window.addEventListener('resize', function firstLayout() {
       if (!innerWidth || !innerHeight) return;
-      window.removeEventListener('resize', restoreSection);
-      if (location.hash === hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+      window.removeEventListener('resize', firstLayout);
+      if (home) {
+        // Give the text, links and score a frame before drawing decorative layers.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            root.dataset.startup = 'ready';
+          });
+        });
+      } else if (location.hash === hash) {
+        // The browser may have resolved the fragment against the zero-size layout.
+        document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+      }
     });
   }
 
-  // The poster and all product content are usable before the first frame arrives.
+  // Keep the still image as the fallback whenever video is unavailable.
   function intro() {
     const film = document.querySelector('.film video');
     const button = document.querySelector('.replay');
@@ -29,7 +42,6 @@
     }
 
     function autoplay() {
-      // Firefox can load a tab at 0 × 0 while the browser is still starting.
       if (document.hidden || !innerWidth || !innerHeight) return;
       cancelAutoplay();
       if ((!location.hash || location.hash === '#top') && !navigator.connection?.saveData) play();

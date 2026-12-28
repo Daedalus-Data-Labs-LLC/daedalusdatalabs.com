@@ -196,13 +196,17 @@ async function checkIntroStartup(browser, serve) {
   const visibility = () => video.evaluate((el) => getComputedStyle(el).visibility);
   assert.deepEqual(await frame.evaluate(() => [innerWidth, innerHeight]), [0, 0]);
   assert.equal(await video.getAttribute('src'), null, 'Intro started without a viewport');
+  const opacity = await frame.locator('h1').evaluate((el) => getComputedStyle(el).opacity);
+  assert.equal(opacity, '1', 'The first frame starts with invisible text');
   await page.locator('iframe').evaluate((el) => {
     el.width = 820;
     el.height = 1180;
   });
   await video.waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await video.getAttribute('src'), '/assets/studio/emblem.mp4');
-  assert.ok(await frame.locator('#meridian').isVisible(), 'Product content did not appear on startup');
+  for (const selector of ['.stage', '#meridian', '.gauge', '.cards']) {
+    assert.ok(await frame.locator(selector).isVisible(), selector + ' did not appear on startup');
+  }
   // Firefox WebRender failed to compile the SVG drop shadow on Android tablets.
   const handFilter = await frame.locator('.gauge .hand').evaluate((hand) => getComputedStyle(hand).filter);
   assert.equal(handFilter, 'none', 'Keep the dial pointer shadow in the SVG geometry');
@@ -233,7 +237,9 @@ async function checkIntroStartup(browser, serve) {
       el.height = 1153;
     });
     await linked.waitForFunction(() => innerWidth === 980);
-    await linked.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await linked.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    );
     const result = await linked.evaluate((target) => {
       const rect = document.getElementById(target).getBoundingClientRect();
       const bottom = document.querySelector('header').getBoundingClientRect().bottom;
