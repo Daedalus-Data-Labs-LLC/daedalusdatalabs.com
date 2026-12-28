@@ -467,8 +467,22 @@ async function checkIntroStartup(browser, serve) {
   assert.deepEqual(await fonts(), ['system-ui, sans-serif', 'system-ui, sans-serif']);
   await slow.locator('.stage').waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await slow.evaluate(() => document.fonts.status), 'loading');
+  // Switching fonts across the whole document can cancel native scroll anchoring.
+  // Exercise keyboard navigation while the fallback is on screen.
+  await slow.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+  await slow.locator('header a[href="#sterling"]').focus();
+  await slow.keyboard.press('Enter');
+  await slow.waitForFunction(() => document.querySelector('header [aria-current]')?.hash === '#sterling');
+  const sterlingGap = () =>
+    slow.evaluate(() => {
+      const section = document.getElementById('sterling').getBoundingClientRect();
+      return section.top - document.querySelector('header').getBoundingClientRect().bottom;
+    });
+  const beforeSwap = await sterlingGap();
   allowFont();
   await slow.evaluate(() => document.fonts.ready);
+  await slow.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(Math.abs((await sterlingGap()) - beforeSwap) < 2, 'Font swap moved the selected section');
   assert.deepEqual(await fonts(), ['Geist, system-ui, sans-serif', 'Geist, system-ui, sans-serif']);
   await slow.close();
 }

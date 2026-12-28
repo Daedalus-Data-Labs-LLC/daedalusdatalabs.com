@@ -1035,7 +1035,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* Keep the heading and button labels readable while the brand font loads. */
-html[data-font='pending'] body {
+html[data-font='pending'] :is(.nav, .intro) {
   font-family: system-ui, sans-serif;
 }
 
