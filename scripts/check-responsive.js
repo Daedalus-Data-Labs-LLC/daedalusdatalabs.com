@@ -201,6 +201,12 @@ async function checkIntroStartup(browser, serve) {
   const visibility = () => video.evaluate((el) => getComputedStyle(el).visibility);
   assert.deepEqual(await frame.evaluate(() => [innerWidth, innerHeight]), [0, 0]);
   assert.equal(await frame.locator('main').boundingBox(), null, 'Laid out the homepage without a viewport');
+  // Unpinning now would reserve no header space until the first resize callback.
+  assert.equal(
+    await frame.locator('.nav').evaluate((el) => getComputedStyle(el).position),
+    'sticky',
+    'Unpinned the header before Firefox gave the tab a viewport'
+  );
   assert.deepEqual(artwork, [], 'Requested artwork without a viewport');
   assert.equal(await video.getAttribute('src'), null, 'Intro started without a viewport');
   const opacity = await frame.locator('h1').evaluate((el) => getComputedStyle(el).opacity);
