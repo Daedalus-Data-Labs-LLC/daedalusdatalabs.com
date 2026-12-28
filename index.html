@@ -42,24 +42,33 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=4" />
     <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/geist-latin.woff2" crossorigin />
     <script>
-      // Firefox can use a desktop layout on a touch tablet without reporting a coarse pointer.
-      if (
-        innerWidth <= 1 ||
-        innerHeight <= 1 ||
-        ((!location.hash || location.hash === '#top') &&
-          navigator.maxTouchPoints > 0 &&
-          matchMedia('(hover: none)').matches)
-      ) {
-        document.documentElement.dataset.startup = 'pending';
-      }
-    </script>
-    <link rel="stylesheet" href="/assets/site.css?v=12" />
-    <link rel="stylesheet" href="/assets/home.css?v=14" />
-    <script>
-      // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
       try {
         if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
+      // Firefox can use a desktop layout on a touch tablet without reporting a coarse pointer.
+      const touchHome =
+        (!location.hash || location.hash === '#top') &&
+        navigator.maxTouchPoints > 0 &&
+        matchMedia('(hover: none)').matches;
+      if (innerWidth <= 1 || innerHeight <= 1 || touchHome) {
+        document.documentElement.dataset.startup = 'pending';
+      }
+      // A tablet tab can still be 0 × 0 here. Decode just its matching still alongside the CSS.
+      if (touchHome && window === window.top && !document.hidden && screen.width >= 761) {
+        const still = new Image();
+        still.fetchPriority = 'high';
+        still.decoding = 'sync';
+        still.src =
+          document.documentElement.dataset.theme === 'dark'
+            ? '/assets/studio/emblem-dark.webp'
+            : '/assets/studio/emblem.webp';
+        still.decode?.().catch(() => {});
+      }
+    </script>
+    <link rel="stylesheet" href="/assets/site.css?v=12" />
+    <link rel="stylesheet" href="/assets/home.css?v=15" />
+    <script>
+      // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
       if (document.documentElement.dataset.startup) {
         const root = document.documentElement;
         // Firefox can draw the icons without their labels while activating the preloaded font.
