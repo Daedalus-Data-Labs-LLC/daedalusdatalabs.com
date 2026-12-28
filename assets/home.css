@@ -1026,21 +1026,28 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* Start zero-size tabs with a readable first frame. Keep all the layout space. */
+/* Don't lay out the entire page one letter per line before the tab has a surface. */
+@media screen and (width: 0px), screen and (height: 0px) {
+  html[data-startup='pending'] main,
+  html[data-startup='initial'] main {
+    display: none;
+  }
+}
+
+/* On the first visible frame keep the layout, but paint the navigation and intro first. */
 html[data-startup] .intro > * {
   animation: none;
 }
 html[data-startup='initial'] .hero,
-html[data-startup='initial'] #meridian::before {
+html[data-startup='initial'] .film .stage,
+html[data-startup='initial'] .cards .card {
   background-image: none;
 }
-html[data-startup='initial'] .gauge,
-html[data-startup='initial'] .gauge::before {
-  background: #f4f3ef;
-  box-shadow: none;
+html[data-startup='initial'] .photo {
+  display: none;
 }
 html[data-startup='initial'] .film,
-html[data-startup='initial'] .film video,
-html[data-startup='initial'] .cards {
-  visibility: hidden;
+html[data-startup='initial'] .product:not(:target, :focus-within),
+html[data-startup='initial'] footer:not(:focus-within) {
+  opacity: 0;
 }

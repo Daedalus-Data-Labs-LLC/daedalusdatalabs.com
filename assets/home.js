@@ -3,30 +3,44 @@
 
   // Firefox can load a tablet tab at 0 × 0 before the browser is ready to draw.
   function firstLayout() {
-    if (innerWidth && innerHeight) return intro();
+    const root = document.documentElement;
+    const sized = innerWidth > 0 && innerHeight > 0;
+    if (sized && !root.dataset.startup) return intro();
 
     const hash = location.hash;
-    const root = document.documentElement;
     const initialTheme = root.dataset.theme;
     const home = !hash || hash === '#top';
-    if (home) root.dataset.startup = 'initial';
+    // A late script must not hide content that is already on screen.
+    if (home && !sized) root.dataset.startup = 'initial';
 
-    window.addEventListener('resize', function onResize() {
+    function showPage() {
+      root.dataset.startup = 'ready';
+      window.removeEventListener('scroll', showPage);
+    }
+
+    function onResize() {
       if (!innerWidth || !innerHeight) return;
       window.removeEventListener('resize', onResize);
       if (!home) {
+        showPage();
         // Firefox may have resolved the link against the zero-size layout.
         if (location.hash === hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
         return intro(false);
       }
-      // Give text and navigation one frame before adding the artwork and starting playback.
+      // A restored tab can already be scrolled past the intro.
+      if (scrollY) showPage();
+      else window.addEventListener('scroll', showPage);
+
+      // Give text and navigation one frame before adding artwork and starting playback.
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          root.dataset.startup = 'ready';
-          intro(root.dataset.theme === initialTheme);
+          showPage();
+          intro(!scrollY && root.dataset.theme === initialTheme);
         });
       });
-    });
+    }
+    if (sized) onResize();
+    else window.addEventListener('resize', onResize);
   }
 
   // Keep the still image as the fallback whenever video is unavailable.
