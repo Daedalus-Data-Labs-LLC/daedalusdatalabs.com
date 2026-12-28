@@ -1027,7 +1027,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* Don't lay out the entire page one letter per line before the tab has a surface. */
-@media screen and (width: 0px), screen and (height: 0px) {
+@media screen and (max-width: 1px), screen and (max-height: 1px) {
   html[data-startup='pending'] main,
   html[data-startup='initial'] main {
     display: none;
@@ -1035,18 +1035,21 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* On the first visible frame keep the layout, but paint the navigation and intro first. */
+html.loading-font :is(.nav, .intro) {
+  font-family: system-ui, sans-serif;
+}
 html[data-startup] .intro > * {
   animation: none;
 }
-html[data-startup='initial'] .hero,
-html[data-startup='initial'] .cards .card {
+/* The viewport can open while Firefox is still downloading the deferred scripts. */
+html[data-startup]:not([data-startup='ready']) :is(.hero, .cards .card) {
   background-image: none;
 }
 /* Let the small still load while the first frame is drawn. */
-html[data-startup='initial'] .film {
+html[data-startup]:not([data-startup='ready']) :is(.film, .cards, .dial-frame) {
   visibility: hidden;
 }
-html[data-startup='initial'] .photo {
+html[data-startup]:not([data-startup='ready']) .photo {
   display: none;
 }
 html[data-startup='initial'] .product:not(:target, :focus-within),

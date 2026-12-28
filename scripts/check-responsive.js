@@ -280,6 +280,7 @@ async function checkIntroStartup(browser, serve) {
   await restored.evaluate(() => window.resumeFrames());
 
   // A slow deferred script can arrive after the tab has already received its only resize.
+  artwork.length = 0;
   let release;
   const waiting = new Promise((resolve) => {
     release = resolve;
@@ -304,12 +305,70 @@ async function checkIntroStartup(browser, serve) {
     timeout: 3000
   });
   assert.ok(await delayed.locator('.primary').evaluate(shown));
+  assert.ok(await delayed.locator('#meridian').evaluate(shown));
+  await delayed.evaluate(() => document.fonts.ready);
+  const fontFamily = (el) => getComputedStyle(el).fontFamily;
+  assert.match(await delayed.locator('h1').evaluate(fontFamily), /^Geist/, 'The typeface waited for the script');
+  assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'Product artwork loaded before the deferred script');
   release();
   await delayed.waitForLoadState('domcontentloaded');
   assert.ok(await delayed.locator('#meridian').evaluate(shown), 'Late script hid visible content');
+  assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'A late script loaded the product artwork too early');
   await delayed.evaluate(() => window.resumeFrames());
   await delayed.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await delayed.evaluate(() => document.documentElement.dataset.startup), 'ready');
+
+  // The still and product artwork must remain available when home.js fails.
+  await page.route('**/assets/home.js*', (route) => route.abort(), { times: 1 });
+  await page.setContent('<iframe width="0" height="0" src="https://site.test/"></iframe>');
+  const fallback = page.frames()[1];
+  await openTablet(fallback);
+  await fallback.evaluate(() => window.resumeFrames());
+  await fallback.waitForFunction(() => document.documentElement.dataset.startup === 'ready', null, {
+    polling: 20,
+    timeout: 3000
+  });
+  for (const [selector, file] of [
+    ['.stage', 'emblem.webp'],
+    ['.foil', 'sterling-front.svg']
+  ]) {
+    const background = await fallback.locator(selector).evaluate((el) => getComputedStyle(el).backgroundImage);
+    assert.ok(background.includes(file), 'Missing fallback ' + file);
+  }
+  assert.ok(await fallback.locator('.photo').evaluate(shown), 'Missing Agora illustration');
+
+  // Some Android launches already have their final dimensions before parsing.
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await phone.route('**/*', serve);
+  await phone.addInitScript(pauseFrames);
+  let releaseFont;
+  const fontReady = new Promise((resolve) => {
+    releaseFont = resolve;
+  });
+  await phone.route('**/assets/fonts/geist-latin.woff2', async (route) => {
+    await fontReady;
+    await route.fallback();
+  });
+  await phone.goto('https://site.test/', { waitUntil: 'domcontentloaded' });
+  for (const selector of ['.links a[href="#sterling"]', 'h1', '.primary']) {
+    assert.ok(await phone.locator(selector).evaluate(shown));
+    assert.match(await phone.locator(selector).evaluate(fontFamily), /^system-ui/, 'Text waited for the web font');
+  }
+  assert.equal(await phone.locator('.film').evaluate(shown), false, 'Painted the film before the heading');
+  assert.equal(await phone.locator('video').getAttribute('src'), null);
+  await phone.evaluate(() => document.querySelector('header a[href="#sterling"]').click());
+  await phone.waitForFunction(() => document.querySelector('[aria-current]')?.hash === '#sterling', null, {
+    polling: 20,
+    timeout: 3000
+  });
+  await phone.evaluate(() => window.resumeFrames());
+  assert.ok(await phone.locator('.cards').evaluate(shown), 'Navigating during startup left the cards hidden');
+  releaseFont();
+  await phone.evaluate(() => document.fonts.ready);
+  assert.match(await phone.locator('h1').evaluate(fontFamily), /^Geist/, 'The brand font never returned');
+  assert.equal(await phone.locator('header [aria-current]').getAttribute('href'), '#sterling');
+  assert.equal(await phone.locator('video').getAttribute('src'), null, 'Autoplay after leaving the intro');
+  await phone.close();
 
   // An anchor resolved in a zero-size tab can be thousands of pixels off after reflow.
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -319,6 +378,13 @@ async function checkIntroStartup(browser, serve) {
     await linked.evaluate(() => document.fonts.ready);
     // Reproduce Firefox's saved offset even in browsers that defer anchor navigation.
     await linked.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    if (id === 'contact') {
+      await page.locator('iframe').evaluate((el) => {
+        el.width = el.height = 1;
+      });
+      await linked.waitForFunction(() => innerWidth === 1);
+      assert.equal(await linked.locator('main').boundingBox(), null, 'Laid out the page at a placeholder size');
+    }
     await page.locator('iframe').evaluate((el) => {
       el.width = 980;
       el.height = 1153;
@@ -333,6 +399,33 @@ async function checkIntroStartup(browser, serve) {
       return [document.querySelector('.links a[aria-current]')?.hash, rect.top >= bottom - 1 && rect.top < innerHeight];
     }, id);
     assert.deepEqual(result, ['#' + id, true], 'Cold link to ' + id);
+    // A second resize can replace the provisional layout with the actual phone width.
+    if (id === 'agora') {
+      await linked.evaluate(() => scrollTo(0, 0));
+      await linked.waitForFunction(() => !document.querySelector('header [aria-current]'));
+    }
+    await page.locator('iframe').evaluate((el) => {
+      el.width = 390;
+      el.height = 711;
+    });
+    await linked.waitForFunction(() => innerWidth === 390);
+    if (id === 'agora') {
+      assert.equal(await linked.evaluate(() => scrollY), 0, 'A later resize overrode a manual scroll');
+    } else {
+      await linked.waitForFunction(
+        (target) => {
+          const box = document.getElementById(target).getBoundingClientRect();
+          const bottom = document.querySelector('header').getBoundingClientRect().bottom;
+          return (
+            document.querySelector('header [aria-current]')?.hash === '#' + target &&
+            box.top >= bottom - 1 && box.top < innerHeight &&
+            (target !== 'contact' || box.bottom <= innerHeight)
+          );
+        },
+        id,
+        { timeout: 3000 }
+      );
+    }
   }
 
   // Some touch tablets report their final dimensions before even the first script runs.
