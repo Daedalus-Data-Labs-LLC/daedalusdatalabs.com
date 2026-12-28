@@ -1,6 +1,7 @@
 // Offline layout checks with both local and fallback fonts and classic scrollbars.
 const { chromium } = require('playwright');
 const path = require('node:path');
+const { readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 
 const pages = ['/', '/sterling/support/', '/sterling/privacy/'];
@@ -604,6 +605,25 @@ async function checkIntroStartup(browser, serve) {
   await slow.close();
 }
 
+// Stop at the video in the actual HTML, before the rest of the page or its deferred scripts can help.
+async function checkTabletHeading(browser, serve) {
+  const page = await browser.newPage({ viewport: { width: 1180, height: 626 }, hasTouch: true });
+  const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const probe = `<script>
+    window.missingAtVideo = ['.hero h1', '.hero .primary', '.film .relief', '.film .stage'].filter(selector => {
+      const element = document.querySelector(selector);
+      return !element?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+    });
+  </script>`;
+  await page.route('**/*', (route) => {
+    if (route.request().url() !== 'https://site.test/') return serve(route);
+    return route.fulfill({ contentType: 'text/html', body: html.replace('<video', probe + '<video') });
+  });
+  await page.goto('https://site.test/');
+  assert.deepEqual(await page.evaluate(() => window.missingAtVideo), [], 'Incomplete tablet intro at video');
+  await page.close();
+}
+
 // Route interception disables the browser cache. Check the cache mode explicitly
 // and serve the original WebP for the cache-only read.
 async function checkTabletStill(browser, serve) {
@@ -693,6 +713,7 @@ async function check() {
       if (fonts === 'local') {
         await checkInitialWidth(browser, serve);
         await checkIntroStartup(browser, serve);
+        await checkTabletHeading(browser, serve);
         await checkTabletStill(browser, serve);
       }
       const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });
