@@ -1,203 +1,482 @@
 <!doctype html>
 <html lang="en" data-theme="light">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daedalus Data Labs</title>
-<meta name="description" content="Daedalus Data Labs makes Meridian, which grades US-listed stocks and funds from 0 to 10 and publishes its method. In development: Agora, a social network open only to people with a verified US university address.">
-<meta property="og:title" content="Daedalus Data Labs">
-<meta property="og:description" content="Meridian grades US-listed stocks and funds from 0 to 10 and publishes its method. In development: Agora, a social network for people with a verified US university address.">
-<meta property="og:image" content="https://daedalusdatalabs.com/assets/og.png?v=6">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Daedalus Data Labs mark, an L and two Ds drawn as a labyrinth, beside the headline: We grade stocks. Next, a campus social network. daedalusdatalabs.com">
-<meta name="twitter:image:alt" content="The Daedalus Data Labs mark, an L and two Ds drawn as a labyrinth, beside the headline: We grade stocks. Next, a campus social network. daedalusdatalabs.com">
-<meta name="twitter:card" content="summary_large_image">
-<meta property="og:url" content="https://daedalusdatalabs.com">
-<meta name="theme-color" content="#F4F3EF">
-<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<link rel="icon" href="/assets/favicon-32.png?v=2" sizes="32x32" type="image/png">
-<link rel="icon" href="/assets/favicon-16.png?v=2" sizes="16x16" type="image/png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=4">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/site.css?v=6">
-<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('daedalus-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-</head>
-<body>
-<div class="depth" aria-hidden="true"></div>
-<header class="nav">
-  <a class="brand" href="/" aria-label="Daedalus Data Labs home">
-    <svg class="mark" viewBox="0 0 42 40" aria-hidden="true"><path fill="currentColor" d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"/></svg>
-    <span class="brand-name"><span class="brand-main">Daedalus</span><span class="brand-sub">Data Labs</span></span>
-  </a>
-  <nav class="links" aria-label="Primary">
-    <a href="#meridian">Meridian</a>
-    <a href="#agora">Agora</a>
-    <a href="#contact">Contact</a>
-    <button class="theme" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sun" cx="12" cy="12" r="4.5"/><path class="rays" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
-    </button>
-  </nav>
-</header>
-
-<main>
-  <section class="hero">
-    <div class="hero-art" aria-hidden="true">
-      <!-- the construction grid the mark is drawn on: one square per stroke width, shown while the mark assembles -->
-      <svg class="hero-grid" viewBox="-21 -20 84 80"><defs><pattern id="grid" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4"/></pattern><radialGradient id="grid-fade"><stop offset=".35" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="grid-mask"><rect x="-21" y="-20" width="84" height="80" fill="url(#grid-fade)"/></mask></defs><rect x="-21" y="-20" width="84" height="80" fill="url(#grid)" mask="url(#grid-mask)"/><path class="cut" d="M-6 -6L14 14M-.343 -6L19.657 14M9.172 26L31.172 48"/></svg>
-      <svg class="hero-mark" viewBox="0 0 42 40"><g class="ink"><path class="part-l" d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40Z"/><path class="part-d" d="M25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36Z"/><path class="part-i" d="M8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"/></g></svg>
-    </div>
-    <h1>We grade stocks. Next, a campus social network.</h1>
-    <p class="lede">Meridian grades US-listed stocks and funds from 0 to 10 and publishes how each grade is calculated. Agora, now in development, is a social network open only to people with a verified US university address, where each campus sees only its own posts.</p>
-  </section>
-
-  <section class="product meridian" id="meridian">
-    <div class="reveal product-copy">
-      <img class="product-icon" src="/assets/products/meridian.png?v=2" width="64" height="64" alt="">
-      <h2>Meridian</h2>
-      <p class="tagline">A 0 to 10 grade for US-listed stocks and funds.</p>
-      <ol class="method">
-        <li><span>Each name is graded on six factors: valuation, growth, profitability, momentum, analyst expectations and financial health.</span></li>
-        <li><span>Every metric is scored against companies in the same sector, then ranked across all rated names.</span></li>
-        <li><span>A name missing any factor gets no overall grade. Meridian leaves it blank rather than estimate it.</span></li>
-        <li><span>Grades are rebuilt each morning and kept, so every change has a date.</span></li>
-      </ol>
-      <div class="actions">
-        <a class="button" href="https://meridian.daedalusdatalabs.com">Open Meridian</a>
-        <a class="text-link" href="https://meridian.daedalusdatalabs.com/methodology">Read the method</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Daedalus Data Labs</title>
+    <meta
+      name="description"
+      content="Meridian grades stocks and funds. Daedalus Data Labs is also building Agora, a campus social network, and Sterling, an iPhone app for trading card vendors."
+    />
+    <meta property="og:title" content="Daedalus Data Labs" />
+    <meta
+      property="og:description"
+      content="Meridian grades stocks and funds. Daedalus Data Labs is also building Agora, a campus social network, and Sterling, an iPhone app for trading card vendors."
+    />
+    <meta property="og:image" content="https://daedalusdatalabs.com/assets/og.png?v=10" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Daedalus Data Labs. Meridian, Agora and Sterling, beside the studio’s three-dimensional mark."
+    />
+    <meta
+      name="twitter:image:alt"
+      content="Daedalus Data Labs. Meridian, Agora and Sterling, beside the studio’s three-dimensional mark."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:url" content="https://daedalusdatalabs.com" />
+    <meta name="theme-color" content="#F4F3EF" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="icon" href="/assets/favicon-32.png?v=2" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/assets/favicon-16.png?v=2" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=4" />
+    <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/geist-latin.woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/site.css?v=10" />
+    <script>
+      try {
+        if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+    <script defer src="/assets/site.js?v=10"></script>
+    <link rel="stylesheet" href="/assets/home.css?v=10" />
+    <script defer src="/assets/home.js?v=10"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M4 4h12v12" /></symbol>
+      </defs>
+    </svg>
+    <header class="nav">
+      <div class="wrap masthead">
+        <a class="brand" href="#top" aria-label="Daedalus Data Labs home"
+          ><svg class="mark" viewBox="0 0 42 40" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"
+            /></svg
+        ></a>
+        <nav class="links" aria-label="Primary">
+          <a href="#meridian">Meridian</a>
+          <a href="#agora">Agora</a>
+          <a href="#sterling">Sterling</a>
+          <a class="contact-link" href="#contact"
+            >Contact <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+          ></a>
+        </nav>
+        <button class="theme" type="button" hidden aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="sun" cx="12" cy="12" r="4.5" />
+            <path
+              class="rays"
+              d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"
+            />
+            <path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+          </svg>
+        </button>
       </div>
-    </div>
-    <figure class="reveal shot browser">
-      <div class="screen" data-tilt="x">
-      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>meridian.daedalusdatalabs.com/stock/NVDA</span></div>
-      <img src="/assets/products/meridian-nvda.webp" width="1520" height="1440" loading="lazy" alt="Meridian's page for NVIDIA: a Meridian Score of 9.2 out of 10 and six factor grades, from Valuation 5.3 to Profitability 9.8.">
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="studio">
+        <div class="wrap">
+          <div class="intro">
+            <h1 id="studio">Daedalus<br />Data Labs</h1>
+            <p>
+              A student-founded software studio building apps for investors, students and trading card vendors.
+            </p>
+            <a class="more primary" href="#meridian"
+              >Explore our apps <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+            ></a>
+          </div>
+          <div class="film" aria-hidden="true">
+            <div class="stage">
+              <video
+                width="864"
+                height="864"
+                muted
+                playsinline
+                preload="none"
+                tabindex="-1"
+                data-light="/assets/studio/emblem.mp4"
+                data-dark="/assets/studio/emblem-dark.mp4"
+              ></video>
+            </div>
+          </div>
+          <button class="replay" type="button" hidden>
+            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 11a9 9 0 1 1 2.1 7M3 4v7h7" />
+            </svg>
+            <span>Replay</span>
+          </button>
+        </div>
+      </section>
+      <section class="product meridian" id="meridian" aria-labelledby="meridian-title">
+        <div class="wrap split">
+          <div class="product-copy story">
+            <div class="kicker">
+              <span aria-hidden="true">01</span><i></i><span class="status">Equity research</span>
+            </div>
+            <h2 id="meridian-title">Meridian</h2>
+            <p class="tagline">
+              A 0 to 10 grade for US-listed stocks and funds. Explore the six factors behind each score.
+            </p>
+            <div class="actions">
+              <a class="more" href="https://meridian.daedalusdatalabs.com"
+                >Open Meridian <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+              ></a>
+              <a class="more" href="https://meridian.daedalusdatalabs.com/methodology"
+                >Read the method
+                <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+              ></a>
+            </div>
+            <details>
+              <summary>How Meridian grades investments</summary>
+              <ol class="method">
+                <li>
+                  <span
+                    >Each name is graded on six factors: valuation, growth, profitability, momentum, analyst
+                    expectations and financial health.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >Every metric is scored against companies in the same sector, then ranked across all rated
+                    names.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >A name missing any factor gets no overall grade. Meridian leaves it blank rather than
+                    estimate it.</span
+                  >
+                </li>
+                <li><span>Grades are rebuilt each morning and kept, so every change has a date.</span></li>
+              </ol>
+              <div class="example">
+                <h3>Example grades for NVIDIA</h3>
+                <dl id="grades">
+                  <div>
+                    <dt>Meridian score</dt>
+                    <dd>9.2</dd>
+                  </div>
+                  <div>
+                    <dt>Valuation</dt>
+                    <dd>5.3</dd>
+                  </div>
+                  <div>
+                    <dt>Growth</dt>
+                    <dd>9.4</dd>
+                  </div>
+                  <div>
+                    <dt>Profitability</dt>
+                    <dd>9.8</dd>
+                  </div>
+                  <div>
+                    <dt>Momentum</dt>
+                    <dd>7.3</dd>
+                  </div>
+                  <div>
+                    <dt>Analyst expectations</dt>
+                    <dd>4.2</dd>
+                  </div>
+                  <div>
+                    <dt>Financial health</dt>
+                    <dd>9.4</dd>
+                  </div>
+                </dl>
+              </div>
+              <a class="snapshot" href="/assets/products/meridian-nvda.webp"
+                ><img
+                  src="/assets/products/meridian-nvda.webp"
+                  width="1520"
+                  height="1440"
+                  loading="lazy"
+                  alt="Meridian's page for NVIDIA: a Meridian Score of 9.2 out of 10 and six factor grades, from Valuation 5.3 to Profitability 9.8." /><span
+                  >NVIDIA on Meridian, 29 October 2026. View image
+                  <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg></span
+              ></a>
+            </details>
+          </div>
+          <figure class="instrument shot" aria-label="NVIDIA score and six factor grades">
+            <div class="dial-frame" aria-hidden="true">
+              <div class="gauge">
+                <svg viewBox="0 0 400 400" aria-hidden="true" fill="none">
+                  <defs>
+                    <linearGradient id="gold" x2="1" y2=".62">
+                      <stop stop-color="#aa7131" />
+                      <stop offset=".45" stop-color="#e4bd7d" />
+                      <stop offset="1" stop-color="#955f20" />
+                    </linearGradient>
+                    <filter id="glimpse" x="-.2" y="-.2" width="1.4" height="1.4">
+                      <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#6b400e" flood-opacity=".3" />
+                    </filter>
+                  </defs>
+                  <circle cx="200" cy="200" r="189" stroke="#beaa88" stroke-width=".55" />
+                  <circle cx="200" cy="200" r="130" stroke="#cfc7b5" stroke-width=".75" />
+                  <circle cx="200" cy="200" r="124" stroke="#cfc7b5" stroke-width=".55" />
+                  <defs>
+                    <path id="notch" d="M200 21v9" stroke="#9d9078" stroke-width=".7" />
+                    <g id="unit">
+                      <path d="M200 21v22" stroke="#564835" stroke-width="1.6" />
+                      <use href="#notch" transform="rotate(2.7 200 200)" />
+                      <use href="#notch" transform="rotate(5.4 200 200)" />
+                      <use href="#notch" transform="rotate(8.1 200 200)" />
+                      <use href="#notch" transform="rotate(10.8 200 200)" />
+                      <use href="#notch" transform="rotate(13.5 200 200)" />
+                      <use href="#notch" transform="rotate(16.2 200 200)" />
+                      <use href="#notch" transform="rotate(18.9 200 200)" />
+                      <use href="#notch" transform="rotate(21.6 200 200)" />
+                      <use href="#notch" transform="rotate(24.3 200 200)" />
+                    </g>
+                  </defs>
+                  <g id="ticks">
+                    <use href="#unit" transform="rotate(-135 200 200)" />
+                    <use href="#unit" transform="rotate(-108 200 200)" />
+                    <use href="#unit" transform="rotate(-81 200 200)" />
+                    <use href="#unit" transform="rotate(-54 200 200)" />
+                    <use href="#unit" transform="rotate(-27 200 200)" />
+                    <use href="#unit" transform="rotate(0 200 200)" />
+                    <use href="#unit" transform="rotate(27 200 200)" />
+                    <use href="#unit" transform="rotate(54 200 200)" />
+                    <use href="#unit" transform="rotate(81 200 200)" />
+                    <use href="#unit" transform="rotate(108 200 200)" />
+                    <path d="M200 21v22" stroke="#564835" stroke-width="1.6" transform="rotate(135 200 200)" />
+                  </g>
+                  <path
+                    id="track"
+                    d="M96.76 303.24A146 146 0 1 1 303.24 303.24"
+                    stroke="#ddd7cb"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    id="goldarc"
+                    d="M96.76 303.24A146 146 0 1 1 303.24 303.24"
+                    stroke="url(#gold)"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    pathLength="100"
+                    stroke-dasharray="92 100"
+                  />
+                  <g class="hand" filter="url(#glimpse)" transform="rotate(113.4 200 200)">
+                    <path fill="#76440f" d="m200 16 6.5 26L200 68l-6.5-26Z" />
+                    <path fill="#e5b969" d="M200 16v52l-6.5-26Z" />
+                    <circle r="5" cx="200" cy="54" fill="#f8f1e3" stroke="#89501b" stroke-width="2" />
+                  </g>
+                </svg>
+                <div class="measure">
+                  <span class="stamp" id="metric">Meridian score</span><span id="score">9.2</span
+                  ><span class="scale">out of 10</span>
+                </div>
+                <span class="bull">NVDA</span>
+              </div>
+            </div>
+            <figcaption class="step">
+              <span class="sr-only" aria-live="polite" aria-atomic="true" id="grade-reading"
+                >Meridian score 9.2 out of 10</span
+              >
+              <button type="button" hidden class="circle prev" aria-label="Previous grade">
+                <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg>
+              </button>
+              <div>
+                <h3>NVIDIA Corporation</h3>
+                <p>Example · <time datetime="2026-10-29">29 Oct 2026</time></p>
+              </div>
+              <button type="button" hidden class="circle next" aria-label="Next grade">
+                <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg>
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="product agora" id="agora" aria-labelledby="agora-title">
+        <img
+          class="photo"
+          src="/assets/studio/campus.webp"
+          loading="lazy"
+          width="1536"
+          height="1024"
+          alt="Illustration of friends on a college quad at sunset."
+        />
+        <div class="wrap split">
+          <div class="product-copy story">
+            <div class="kicker">
+              <span aria-hidden="true">02</span><i></i><span class="status">In development</span>
+            </div>
+            <h2 id="agora-title">Agora</h2>
+            <p class="tagline">
+              A social network for one campus at a time. Find student groups, follow friends and catch up on posts
+              in the order they happened.
+            </p>
+            <div class="actions">
+              <a class="more" href="https://agoraoncampus.com"
+                >Follow Agora's progress
+                <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+              ></a>
+            </div>
+            <details>
+              <summary>How Agora will work</summary>
+              <ol class="method">
+                <li><span>Every member will verify a US university address.</span></li>
+                <li>
+                  <span
+                    >Posts, groups and student organizations will be visible only to members of the same
+                    campus.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >The feed will be newest first. Posts from your groups, friends and people you follow will
+                    move up, and a Latest view will show strict time order.</span
+                  >
+                </li>
+                <li>
+                  <span>We are building it now, and will publish how the feed is ordered before it opens.</span>
+                </li>
+              </ol>
+              <a class="snapshot" href="/assets/products/agora-home.webp"
+                ><img
+                  src="/assets/products/agora-home.webp"
+                  width="780"
+                  height="1688"
+                  loading="lazy"
+                  alt="Agora's front page on a phone: Agora is a social network for your campus, with buttons to create an account or sign in." /><span
+                  >Agora's front page, in development. View image
+                  <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg></span
+              ></a>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="product sterling" id="sterling" aria-labelledby="sterling-title">
+        <div class="wrap split">
+          <div class="product-copy story">
+            <div class="kicker">
+              <span aria-hidden="true">03</span><i></i><span class="status">In development</span>
+            </div>
+            <h2 id="sterling-title">Sterling</h2>
+            <p class="tagline">
+              Buy, sell and trade cards at shows. Track deals and inventory on your iPhone, even without a signal.
+            </p>
+            <div class="trade-demo">
+              <h3>Example trade</h3>
+              <div class="trade-line">
+                Customer’s cards <data id="customer-cards" value="12000">$120.00</data>
+              </div>
+              <div class="trade-line">Your cards <data id="vendor-cards" value="10800">$108.00</data></div>
+              <label class="trade-line" for="trade-rate"
+                ><span id="rate-name">Trade rate</span> <strong id="rate-label">85%</strong></label
+              >
+              <input
+                type="range"
+                id="trade-rate"
+                aria-labelledby="rate-name"
+                aria-describedby="rate-hint"
+                min="60"
+                max="100"
+                value="85"
+                disabled
+              />
+              <div class="trade-line">Trade credit <strong id="trade-credit">$102.00</strong></div>
+              <output for="trade-rate" class="trade-balance" aria-atomic="true"
+                ><span id="payer">Customer pays</span> <strong id="balance">$6.00</strong></output
+              >
+              <p id="rate-hint" class="hint" hidden>Adjust the trade rate to see who pays the difference.</p>
+            </div>
+            <div class="actions">
+              <a class="more" href="/sterling/support"
+                >Sterling support
+                <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+              ></a>
+              <a class="more" href="/sterling/privacy"
+                >Privacy policy <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+              ></a>
+            </div>
+            <details>
+              <summary>From scan to sale</summary>
+              <ol class="method">
+                <li><span>Scan an English Pokémon card or look it up by name, set or number.</span></li>
+                <li><span>Set your own prices or use suggestions from past deals.</span></li>
+                <li>
+                  <span
+                    >Choose how much to offer in cash or trade credit. Sterling works out who pays the
+                    difference.</span
+                  >
+                </li>
+                <li>
+                  <span
+                    >Save deals to your show ledger as you go. At closing time, check your cash drawer and see
+                    your profit.</span
+                  >
+                </li>
+              </ol>
+            </details>
+          </div>
+          <div class="shot cards" aria-hidden="true">
+            <div class="card obverse"></div>
+            <div class="card foil"></div>
+          </div>
+        </div>
+      </section>
+      <section class="closing wrap">
+        <div id="contact">
+          <div class="kicker">Contact</div>
+          <h2>Get in touch.</h2>
+          <p>
+            <a href="mailto:contact@daedalusdatalabs.com">contact@<wbr />daedalusdatalabs.com</a>
+          </p>
+        </div>
+        <div id="about">
+          <h2>About</h2>
+          <p>
+            Daedalus Data Labs runs Meridian and is building Agora and Sterling. We take our name from Daedalus,
+            the craftsman who built the labyrinth in Greek myth. Our mark is a labyrinth of its own. An L and a D
+            on the outside frame a second D, spelling out our initials. Every stroke and gap is the same width,
+            and every cut is at 45 degrees.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="foot">
+      <div class="wrap foot-row">
+        <div class="foot-brand">
+          <a href="#top"
+            ><svg class="mark" viewBox="0 0 42 40" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"
+              /></svg
+            ><span>Daedalus <small>Data Labs</small></span></a
+          >
+          <p>&copy; 2026 Daedalus Data Labs, LLC</p>
+        </div>
+        <nav class="foot-cols" aria-label="Footer">
+          <div>
+            <h3>Meridian</h3>
+            <a href="https://meridian.daedalusdatalabs.com/terms">Terms</a
+            ><a href="https://meridian.daedalusdatalabs.com/privacy">Privacy</a>
+          </div>
+          <div>
+            <h3>Agora</h3>
+            <a href="https://agoraoncampus.com/guidelines">Guidelines</a
+            ><a href="https://agoraoncampus.com/accessibility">Accessibility</a>
+          </div>
+          <div>
+            <h3>Sterling</h3>
+            <a href="/sterling/privacy">Privacy</a><a href="/sterling/support">Support</a>
+          </div>
+          <div>
+            <h3>Company</h3>
+            <a href="mailto:contact@daedalusdatalabs.com">Email</a>
+          </div>
+        </nav>
+        <a class="more back" href="#top"
+          >Back to top <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
+        ></a>
       </div>
-      <figcaption>NVIDIA on Meridian, 29 October 2026.</figcaption>
-    </figure>
-  </section>
-
-  <section class="product agora" id="agora">
-    <figure class="reveal shot phone">
-      <img data-tilt="y" src="/assets/products/agora-home.webp" width="780" height="1688" loading="lazy" alt="Agora's front page on a phone: Agora is a social network for your campus, with buttons to create an account or sign in.">
-      <figcaption>Agora's front page, in development.</figcaption>
-    </figure>
-    <div class="reveal product-copy">
-      <img class="product-icon" src="/assets/products/agora.svg" width="64" height="64" alt="">
-      <h2>Agora</h2>
-      <p class="status">In development</p>
-      <p class="tagline">A social network for one campus at a time.</p>
-      <ol class="method">
-        <li><span>Every member will verify a US university address.</span></li>
-        <li><span>Posts, groups and student organizations will be visible only to members of the same campus.</span></li>
-        <li><span>The feed will be newest first. Posts from your groups, friends and people you follow will move up, and a Latest view will show strict time order.</span></li>
-        <li><span>We are building it now, and will publish how the feed is ordered before it opens.</span></li>
-      </ol>
-      <div class="actions">
-        <a class="button" href="https://agoraoncampus.com">Follow Agora's progress</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="closing">
-    <div id="about">
-      <h2>About</h2>
-      <p>Daedalus Data Labs builds and runs Meridian, and is building Agora. Both publish how they work: Meridian its grading method, and Agora, when it opens, the order of its feed. The name comes from Daedalus, the craftsman of Greek myth who built the labyrinth. The mark is drawn like one: an L and a D on the outside, with a second D inside, which spells DaeDaLus and Data Labs. Every stroke and every gap is the same width, and every cut is at 45 degrees.</p>
-    </div>
-    <div id="contact">
-      <h2>Contact</h2>
-      <p><a href="mailto:contact@daedalusdatalabs.com">contact@daedalusdatalabs.com</a></p>
-    </div>
-  </section>
-</main>
-
-<footer class="foot">
-  <div class="foot-brand">
-    <svg class="mark small" viewBox="0 0 42 40" aria-hidden="true"><path fill="currentColor" d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"/></svg>
-    <p>&copy; 2026 Daedalus Data Labs, LLC</p>
-  </div>
-  <nav class="foot-cols" aria-label="Footer">
-    <div><h3>Meridian</h3><a href="https://meridian.daedalusdatalabs.com/terms">Terms</a><a href="https://meridian.daedalusdatalabs.com/privacy">Privacy</a></div>
-    <div><h3>Agora</h3><a href="https://agoraoncampus.com/guidelines">Guidelines</a><a href="https://agoraoncampus.com/accessibility">Accessibility</a></div>
-    <div><h3>Company</h3><a href="mailto:contact@daedalusdatalabs.com">Email</a></div>
-  </nav>
-</footer>
-<script>
-(function(){
-  var root=document.documentElement, btn=document.querySelector('.theme'), meta=document.querySelector('meta[name=theme-color]');
-  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function apply(t){root.dataset.theme=t;var d=t==='dark';btn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');btn.title=btn.getAttribute('aria-label');meta.content=d?'#0B1526':'#F4F3EF';}
-  apply(root.dataset.theme||'light');
-  btn.addEventListener('click',function(){
-    var t=root.dataset.theme==='dark'?'light':'dark';
-    try{localStorage.setItem('daedalus-theme',t)}catch(e){}
-    if(still||!document.startViewTransition){apply(t);return;}
-    // the new theme spreads out from the button that was pressed
-    var r=btn.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
-    var end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
-    document.startViewTransition(function(){apply(t)}).ready.then(function(){
-      root.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+end+'px at '+x+'px '+y+'px)']},
-        {duration:520,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'});
-    });
-  });
-  // pinned header: content fades beneath it once the page has scrolled
-  var nav=document.querySelector('.nav');
-  function stuck(){nav.classList.toggle('stuck',scrollY>2)}
-  addEventListener('scroll',stuck,{passive:true}); stuck();
-  // in-page links glide to their section and stop just below the pinned header
-  var glide=0;
-  function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
-  function stop(){cancelAnimationFrame(glide);glide=0}
-  ['wheel','touchstart','keydown'].forEach(function(e){addEventListener(e,stop,{passive:true})});
-  document.querySelectorAll('a[href^="#"]').forEach(function(a){
-    var el=document.getElementById(a.getAttribute('href').slice(1)); if(!el)return;
-    a.addEventListener('click',function(ev){
-      ev.preventDefault(); stop();
-      var from=scrollY, to=Math.min(el.getBoundingClientRect().top+from-nav.offsetHeight-16,root.scrollHeight-innerHeight), d=to-from;
-      history.pushState(null,'',a.hash);
-      if(still||!d){scrollTo(0,to);return;}
-      var dur=Math.min(1100,Math.max(500,Math.abs(d)*.45)), t0=performance.now();
-      (function step(now){var t=Math.min(1,(now-t0)/dur);scrollTo(0,from+d*ease(t));if(t<1)glide=requestAnimationFrame(step);else glide=0;})(t0);
-    });
-  });
-  // the nav marks the section that holds the middle of the screen
-  var links={};document.querySelectorAll('.links a[href^="#"]').forEach(function(a){links[a.hash.slice(1)]=a});
-  if('IntersectionObserver' in window){
-    var spy=new IntersectionObserver(function(es){es.forEach(function(e){var a=links[e.target.dataset.spy];if(a)a.classList.toggle('here',e.isIntersecting)})},{rootMargin:'-45% 0px -50% 0px'});
-    Object.keys(links).forEach(function(id){var s=document.getElementById(id);if(s){s=s.closest('section')||s;s.dataset.spy=id;spy.observe(s)}});
-  }
-  if(!still){
-    // the bronze floor behind the hero drifts slower than the page, which is what makes it read as far away
-    var dq=0;addEventListener('scroll',function(){if(!dq)dq=requestAnimationFrame(function(){dq=0;root.style.setProperty('--depth',(scrollY*.35).toFixed(1)+'px')})},{passive:true});
-    // screenshots lie back in perspective and come flat by the time they reach the middle of the screen
-    var tilts=[].slice.call(document.querySelectorAll('[data-tilt]')), queued=0;
-    function lean(){queued=0;tilts.forEach(function(el){
-      var r=el.getBoundingClientRect(), p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*.7))), k=1-p*p*(3-2*p);
-      el.style.setProperty('--rx',(el.dataset.tilt==='x'?k*14:k*6)+(+el.dataset.px||0)+'deg');
-      el.style.setProperty('--ry',(el.dataset.tilt==='y'?k*-18:0)+(+el.dataset.py||0)+'deg');
-    })}
-    function queue(){if(!queued)queued=requestAnimationFrame(lean)}
-    addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);lean();
-    // with a mouse, the screenshot tips a few degrees toward the pointer and a soft light follows it
-    if(matchMedia('(hover:hover) and (pointer:fine)').matches)tilts.forEach(function(el){
-      el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-        el.dataset.px=((.5-y)*5).toFixed(2);el.dataset.py=((x-.5)*7).toFixed(2);
-        el.style.setProperty('--gx',x*100+'%');el.style.setProperty('--gy',y*100+'%');el.classList.add('lit');queue()});
-      el.addEventListener('pointerleave',function(){el.dataset.px=el.dataset.py=0;el.classList.remove('lit');queue()});
-    });
-  }
-  // each band's rule draws once the band arrives
-  var bands=document.querySelectorAll('.product,.closing');
-  if(still||!('IntersectionObserver' in window))bands.forEach(function(n){n.classList.add('seen')});
-  else{var bo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');bo.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});bands.forEach(function(n){bo.observe(n)})}
-  // product bands enter once as they reach the viewport; method steps follow in order
-  var items=document.querySelectorAll('.reveal');
-  if(still||!('IntersectionObserver' in window)){items.forEach(function(n){n.classList.add('in')});return;}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -12% 0px',threshold:.15});
-  items.forEach(function(n){io.observe(n)});
-})();
-</script>
-</body>
+    </footer>
+  </body>
 </html>

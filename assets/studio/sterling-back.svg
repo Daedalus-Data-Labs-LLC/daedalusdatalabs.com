@@ -1,0 +1,122 @@
+<svg viewBox="0 0 250 350" fill="none" stroke="#dfebff" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="10" width="230" height="330" rx="10" stroke-width="1.3"/>
+<rect x="15" y="15" width="220" height="320" rx="8" stroke-width=".65"/>
+<g opacity=".64" stroke-width=".6">
+<ellipse cx="125" cy="175" rx="50" ry="94" transform="rotate(0 125 175)"/>
+<ellipse cx="125" cy="175" rx="50.85" ry="94" transform="rotate(4.73 125 175)"/>
+<ellipse cx="125" cy="175" rx="51.7" ry="94" transform="rotate(9.47 125 175)"/>
+<ellipse cx="125" cy="175" rx="52.55" ry="94" transform="rotate(14.21 125 175)"/>
+<ellipse cx="125" cy="175" rx="53.4" ry="94" transform="rotate(18.94 125 175)"/>
+<ellipse cx="125" cy="175" rx="54.25" ry="94" transform="rotate(23.68 125 175)"/>
+<ellipse cx="125" cy="175" rx="55.1" ry="94" transform="rotate(28.42 125 175)"/>
+<ellipse cx="125" cy="175" rx="55.95" ry="94" transform="rotate(33.15 125 175)"/>
+<ellipse cx="125" cy="175" rx="56.8" ry="94" transform="rotate(37.89 125 175)"/>
+<ellipse cx="125" cy="175" rx="57.65" ry="94" transform="rotate(42.63 125 175)"/>
+<ellipse cx="125" cy="175" rx="58.5" ry="94" transform="rotate(47.36 125 175)"/>
+<ellipse cx="125" cy="175" rx="59.35" ry="94" transform="rotate(52.10 125 175)"/>
+<ellipse cx="125" cy="175" rx="60.2" ry="94" transform="rotate(56.84 125 175)"/>
+<ellipse cx="125" cy="175" rx="61.05" ry="94" transform="rotate(61.57 125 175)"/>
+<ellipse cx="125" cy="175" rx="61.9" ry="94" transform="rotate(66.31 125 175)"/>
+<ellipse cx="125" cy="175" rx="62.75" ry="94" transform="rotate(71.05 125 175)"/>
+<ellipse cx="125" cy="175" rx="63.6" ry="94" transform="rotate(75.78 125 175)"/>
+<ellipse cx="125" cy="175" rx="64.45" ry="94" transform="rotate(80.52 125 175)"/>
+<ellipse cx="125" cy="175" rx="65.3" ry="94" transform="rotate(85.26 125 175)"/>
+<ellipse cx="125" cy="175" rx="66.15" ry="94" transform="rotate(90 125 175)"/>
+<ellipse cx="125" cy="175" rx="67" ry="94" transform="rotate(94.73 125 175)"/>
+<ellipse cx="125" cy="175" rx="67.85" ry="94" transform="rotate(99.47 125 175)"/>
+<ellipse cx="125" cy="175" rx="68.7" ry="94" transform="rotate(104.21 125 175)"/>
+<ellipse cx="125" cy="175" rx="69.55" ry="94" transform="rotate(108.94 125 175)"/>
+<ellipse cx="125" cy="175" rx="70.4" ry="94" transform="rotate(113.68 125 175)"/>
+<ellipse cx="125" cy="175" rx="71.25" ry="94" transform="rotate(118.42 125 175)"/>
+<ellipse cx="125" cy="175" rx="72.1" ry="94" transform="rotate(123.15 125 175)"/>
+<ellipse cx="125" cy="175" rx="72.95" ry="94" transform="rotate(127.89 125 175)"/>
+<ellipse cx="125" cy="175" rx="73.8" ry="94" transform="rotate(132.63 125 175)"/>
+<ellipse cx="125" cy="175" rx="74.65" ry="94" transform="rotate(137.36 125 175)"/>
+<ellipse cx="125" cy="175" rx="75.5" ry="94" transform="rotate(142.10 125 175)"/>
+<ellipse cx="125" cy="175" rx="76.35" ry="94" transform="rotate(146.84 125 175)"/>
+<ellipse cx="125" cy="175" rx="77.2" ry="94" transform="rotate(151.57 125 175)"/>
+<ellipse cx="125" cy="175" rx="78.05" ry="94" transform="rotate(156.31 125 175)"/>
+<ellipse cx="125" cy="175" rx="78.9" ry="94" transform="rotate(161.05 125 175)"/>
+<ellipse cx="125" cy="175" rx="79.75" ry="94" transform="rotate(165.78 125 175)"/>
+<ellipse cx="125" cy="175" rx="80.6" ry="94" transform="rotate(170.52 125 175)"/>
+<ellipse cx="125" cy="175" rx="81.45" ry="94" transform="rotate(175.26 125 175)"/>
+</g>
+<path d="M125 39 224 175 125 311 26 175Z" stroke-width="1.25"/>
+<g transform="rotate(0 125 175)">
+<g transform="translate(125 0) scale(-1 1)" stroke-width=".55">
+<path opacity=".62" d="M25 22 Q97 42 103 131"/>
+<path opacity=".62" d="M25 24.8 Q94 43.4 100.2 131"/>
+<path opacity=".62" d="M25 27.6 Q91 44.8 97.4 131"/>
+<path opacity=".62" d="M25 30.4 Q88 46.2 94.6 131"/>
+<path opacity=".62" d="M25 33.2 Q85 47.6 91.8 131"/>
+<path opacity=".62" d="M25 36 Q82 49 89 131"/>
+<path opacity=".62" d="M25 38.8 Q79 50.4 86.2 131"/>
+<path opacity=".62" d="M25 41.59 Q76 51.8 83.4 131"/>
+<path opacity=".62" d="M25 44.4 Q73 53.2 80.6 131"/>
+<path opacity=".62" d="M25 47.2 Q70 54.6 77.8 131"/>
+<path opacity=".62" d="M25 50 Q67 56 75 131"/>
+<path opacity=".62" d="M25 52.8 Q64 57.4 72.2 131"/>
+<path opacity=".62" d="M25 55.59 Q61 58.8 69.4 131"/>
+<path opacity=".62" d="M25 58.4 Q58 60.2 66.6 131"/>
+<path d="M16 15 110 145 M89 37H99 V47" opacity=".4"/>
+</g>
+<g transform="translate(125 0) scale(1 1)" stroke-width=".55">
+<path opacity=".62" d="M25 22 Q97 42 103 131"/>
+<path opacity=".62" d="M25 24.8 Q94 43.4 100.2 131"/>
+<path opacity=".62" d="M25 27.6 Q91 44.8 97.4 131"/>
+<path opacity=".62" d="M25 30.4 Q88 46.2 94.6 131"/>
+<path opacity=".62" d="M25 33.2 Q85 47.6 91.8 131"/>
+<path opacity=".62" d="M25 36 Q82 49 89 131"/>
+<path opacity=".62" d="M25 38.8 Q79 50.4 86.2 131"/>
+<path opacity=".62" d="M25 41.59 Q76 51.8 83.4 131"/>
+<path opacity=".62" d="M25 44.4 Q73 53.2 80.6 131"/>
+<path opacity=".62" d="M25 47.2 Q70 54.6 77.8 131"/>
+<path opacity=".62" d="M25 50 Q67 56 75 131"/>
+<path opacity=".62" d="M25 52.8 Q64 57.4 72.2 131"/>
+<path opacity=".62" d="M25 55.59 Q61 58.8 69.4 131"/>
+<path opacity=".62" d="M25 58.4 Q58 60.2 66.6 131"/>
+<path d="M16 15 110 145 M89 37H99 V47" opacity=".4"/>
+</g>
+<path d="m125 22 5 6-5 6-5-6z M37 23l2.2 11.8L50 38 39.2 41.2 37 53l-2.2-11.8L24 38l10.8-3.2Z" fill="#dfebff" stroke="none"/>
+</g>
+<g transform="rotate(180 125 175)">
+<g transform="translate(125 0) scale(-1 1)" stroke-width=".55">
+<path opacity=".62" d="M25 22 Q97 42 103 131"/>
+<path opacity=".62" d="M25 24.8 Q94 43.4 100.2 131"/>
+<path opacity=".62" d="M25 27.6 Q91 44.8 97.4 131"/>
+<path opacity=".62" d="M25 30.4 Q88 46.2 94.6 131"/>
+<path opacity=".62" d="M25 33.2 Q85 47.6 91.8 131"/>
+<path opacity=".62" d="M25 36 Q82 49 89 131"/>
+<path opacity=".62" d="M25 38.8 Q79 50.4 86.2 131"/>
+<path opacity=".62" d="M25 41.59 Q76 51.8 83.4 131"/>
+<path opacity=".62" d="M25 44.4 Q73 53.2 80.6 131"/>
+<path opacity=".62" d="M25 47.2 Q70 54.6 77.8 131"/>
+<path opacity=".62" d="M25 50 Q67 56 75 131"/>
+<path opacity=".62" d="M25 52.8 Q64 57.4 72.2 131"/>
+<path opacity=".62" d="M25 55.59 Q61 58.8 69.4 131"/>
+<path opacity=".62" d="M25 58.4 Q58 60.2 66.6 131"/>
+<path d="M16 15 110 145 M89 37H99 V47" opacity=".4"/>
+</g>
+<g transform="translate(125 0) scale(1 1)" stroke-width=".55">
+<path opacity=".62" d="M25 22 Q97 42 103 131"/>
+<path opacity=".62" d="M25 24.8 Q94 43.4 100.2 131"/>
+<path opacity=".62" d="M25 27.6 Q91 44.8 97.4 131"/>
+<path opacity=".62" d="M25 30.4 Q88 46.2 94.6 131"/>
+<path opacity=".62" d="M25 33.2 Q85 47.6 91.8 131"/>
+<path opacity=".62" d="M25 36 Q82 49 89 131"/>
+<path opacity=".62" d="M25 38.8 Q79 50.4 86.2 131"/>
+<path opacity=".62" d="M25 41.59 Q76 51.8 83.4 131"/>
+<path opacity=".62" d="M25 44.4 Q73 53.2 80.6 131"/>
+<path opacity=".62" d="M25 47.2 Q70 54.6 77.8 131"/>
+<path opacity=".62" d="M25 50 Q67 56 75 131"/>
+<path opacity=".62" d="M25 52.8 Q64 57.4 72.2 131"/>
+<path opacity=".62" d="M25 55.59 Q61 58.8 69.4 131"/>
+<path opacity=".62" d="M25 58.4 Q58 60.2 66.6 131"/>
+<path d="M16 15 110 145 M89 37H99 V47" opacity=".4"/>
+</g>
+<path d="m125 22 5 6-5 6-5-6z M37 23l2.2 11.8L50 38 39.2 41.2 37 53l-2.2-11.8L24 38l10.8-3.2Z" fill="#dfebff" stroke="none"/>
+</g>
+<g fill="#dfebff" stroke="none">
+<path d="M125 110Q130 169 178 175Q130 181 125 240Q120 181 72 175Q120 169 125 110"/>
+</g>
+</svg>
