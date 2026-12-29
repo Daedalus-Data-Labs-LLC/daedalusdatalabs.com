@@ -1,0 +1,289 @@
+/* Contain the oversized drawing even before the rest of the page has styles. */
+.hero {
+  position: relative;
+  overflow: clip;
+}
+/* The camera is orthographic. All three solids and their cast shadows share a 68-unit square. */
+.emblem {
+  container-type: inline-size;
+  width: 59%;
+  position: absolute;
+  right: 0.25%;
+  top: 49%;
+  transform: translateY(-50%);
+  aspect-ratio: 1;
+  pointer-events: none;
+  --shadow: 0.61;
+}
+.assembly,
+.drawing,
+.piece,
+.piece::before,
+.piece::after,
+.polish,
+.polish::before {
+  position: absolute;
+  inset: 0;
+}
+.drawing {
+  inset: -25%;
+  background: url(/assets/studio/construction.svg) center / contain no-repeat;
+  mask-image: radial-gradient(ellipse 40% 46% at 57% 50%, black 44%, transparent 94%);
+  opacity: 0.6;
+}
+.compass {
+  display: none;
+}
+/* Keep the mark visible while the sheet decodes or if the image fails to load. */
+.relief {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  --bright: #354e6b;
+  --shade: #122136;
+}
+[data-theme='dark'] .relief {
+  --bright: #fffced;
+  --shade: #c6c0b8;
+}
+.assembling:not(.lit) .relief {
+  visibility: hidden;
+}
+:root {
+  --assembly-image: url(/assets/studio/assembly.webp);
+}
+@media (resolution > 1dppx) {
+  :root {
+    --assembly-image: url(/assets/studio/assembly-2x.webp);
+  }
+}
+/* scripts/emblem.py packs both finishes into two rows with a column of shadows.
+   Crop in pixels of the 2x sheet. Keep each moving surface only as large as its cutout.
+   The offsets use the width of the whole emblem so a part and its shadow move together. */
+.piece::before,
+.piece::after {
+  content: '';
+  background-image: var(--assembly-image);
+  background-size: calc(100% * 3872 / var(--w)) calc(100% * 1920 / var(--h));
+  background-position:
+    calc(100% * var(--x) / (3872 - var(--w)))
+    calc(100% * var(--y) / (1920 - var(--h)));
+  background-repeat: no-repeat;
+}
+.piece::before {
+  --x: 3360;
+  --y: var(--cast);
+  --w: 512;
+  --h: 512;
+  opacity: var(--shadow);
+}
+.piece::after {
+  --y: var(--finish, 0);
+  --h: 960;
+  z-index: 1;
+}
+.bowl {
+  --cast: 0;
+  --offset: 7cqi, -7cqi;
+  --delay: 0s;
+}
+.bowl::after {
+  --x: 0;
+  --w: 1320;
+  inset: 19% 13% 33% 21%;
+}
+.stem {
+  --cast: 512;
+  --offset: -3.5cqi, 5.5cqi;
+  --delay: 110ms;
+}
+.stem::after {
+  --x: 1320;
+  --w: 1120;
+  inset: 34% 31% 18% 13%;
+}
+.core {
+  --cast: 1024;
+  --offset: 0.5cqi, -3cqi;
+  --delay: 265ms;
+}
+.core::after {
+  --x: 2440;
+  --w: 920;
+  --h: 800;
+  inset: 29% 25% 31% 29%;
+}
+[data-theme='dark'] .emblem {
+  --shadow: 0.96;
+  --finish: 960;
+}
+[data-theme='dark'] .drawing {
+  filter: invert(1);
+  opacity: 0.4;
+}
+
+/* Project the master SVG onto the top surface so the moving reflection respects both cuts. */
+.polish {
+  inset: 35.0093% auto auto 14.5128%;
+  width: 61.7647%;
+  height: 58.8235%;
+  transform-origin: 0 0;
+  transform: matrix(0.882948, -0.374937, 0.469472, 0.705153, 0, 0);
+  mask: url(/assets/daedalus-mark-ink.svg) 0 0 / 100% 100%;
+  z-index: 2;
+  overflow: hidden;
+}
+@media (min-width: 981px) {
+  .emblem {
+    /* Centre the extended mark in its column even on a shallow ultrawide display. */
+    --limit: max(690px, (100svh - var(--nav-height)) * 1.18);
+    max-width: var(--limit);
+    right: clamp(1%, (59% - var(--limit)) / 2, 8%);
+  }
+}
+@media (max-width: 980px) {
+  .emblem {
+    --radius: 24.6;
+    width: 61%;
+    right: -1%;
+  }
+}
+@media (hover: none) and (min-width: 761px) and (orientation: landscape) {
+  .emblem {
+    --limit: calc((100svh - var(--nav-height)) * 1.18);
+    max-width: var(--limit);
+    right: clamp(0%, (59% - var(--limit)) / 2, 12%);
+  }
+}
+@media (max-width: 760px) {
+  .emblem {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: clamp(84vw, 100svh - 48vw - 143px, 108vw);
+    align-self: center;
+    margin-block: -4% -6%;
+  }
+  .bowl {
+    --offset: 4.5cqi, -7cqi;
+  }
+}
+@media (min-width: 481px) and (max-width: 760px) {
+  .emblem {
+    width: clamp(68vw, 100svh - 350px, min(100vw, 610px));
+    align-self: flex-end;
+    margin-block-start: -11%;
+    margin-inline-end: -5vw;
+  }
+}
+@media (forced-colors: active) {
+  .emblem {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Start and finish on the still, including on a slow first load or a return to the hero. */
+  @keyframes compose {
+    34% {
+      transform: scale(1.045);
+    }
+  }
+  @keyframes assemble {
+    35% {
+      transform: translate(var(--offset));
+    }
+  }
+  @keyframes land {
+    35% {
+      transform: translate(var(--offset)) translate(2%, 8%);
+      opacity: 0.18;
+    }
+  }
+  @keyframes orbit {
+    from {
+      opacity: 0;
+      transform: rotate(-194deg);
+    }
+    10%,
+    65% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: rotate(170deg);
+    }
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(-95%) skewX(-15deg);
+    }
+    13%,
+    87% {
+      opacity: 1;
+    }
+    to {
+      transform: translateX(95%) skewX(-15deg);
+    }
+  }
+  .assembling {
+    --lift: cubic-bezier(0.45, 0, 0.17, 1);
+  }
+  .assembling .assembly {
+    animation: compose 2.765s var(--lift);
+  }
+  .assembling .piece::after {
+    animation: assemble 2.5s var(--lift) var(--delay);
+  }
+  .assembling .piece::before {
+    animation: land 2.5s var(--lift) var(--delay);
+  }
+  /* Rotate a single quadrant around the drawing's centre, in the plane of the floor. */
+  .assembling .compass {
+    display: block;
+    position: absolute;
+    left: 56.8867%;
+    bottom: 52.0446%;
+    width: calc(103% * var(--radius, 27.5) / 68);
+    aspect-ratio: 1;
+    transform-origin: 0 100%;
+    transform: scaleY(0.7986355);
+  }
+  .assembling .compass svg {
+    width: 100%;
+    overflow: visible;
+    transform-origin: 0 100%;
+    opacity: 0;
+    animation: orbit 3s cubic-bezier(0.33, 0.08, 0.39, 1);
+  }
+  .assembling .polish::before {
+    content: '';
+    background: linear-gradient(90deg, transparent 23%, #fff5 43%, #fffc 48%, #fffa 49%, #eff7ff22 55%, transparent 77%);
+    opacity: 0;
+    animation: sweep 1.95s cubic-bezier(0.35, 0.1, 0.3, 1) 2.4s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .emblem.lit {
+      pointer-events: auto;
+    }
+    .emblem > * {
+      pointer-events: none;
+    }
+    .polish .shine {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 20%, #e4efff55 46%, #fff7 49%, #fff2 56%, transparent 75%);
+      opacity: 0;
+      transition: opacity 0.42s var(--ease);
+    }
+    .lit.tracking:hover .shine {
+      opacity: 0.72;
+    }
+  }
+  .assembling.paused *,
+  .assembling.paused *::before,
+  .assembling.paused *::after {
+    animation-play-state: paused;
+  }
+}

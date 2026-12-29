@@ -5,7 +5,8 @@ passages between them. It spells the company. On the outside are an **L** (stem 
 **D** (bowl and top bar), split by one cut. Inside them sits a second, whole **D**. That gives
 Dae**D**a**L**us, and **D**ata **L**abs.
 
-`scripts/mark.py` is the source. Every brand file is rendered from it by `scripts/brand.py`.
+`scripts/mark.py` supplies the geometry to `scripts/brand.py` for the flat artwork and
+to `scripts/emblem.py` for the homepage sculpture.
 
 ## Construction
 
@@ -42,7 +43,7 @@ To set a new size, pick a scale that puts the stroke on whole pixels (0.25 per u
 - The lockup is used where **Daedalus** is at least 16 px. Below that, use the mark alone.
 - The standalone header mark is 42 × 40 (stroke 4), or 31.5 × 30 (stroke 3) on smaller
   screens. The footer uses the compact two-line lockup. The homepage introduction uses a
-  separate 3D rendering of the mark with a matching still for reduced motion.
+  3D rendering of the same three strokes. The assembled mark is also the reduced-motion still.
 - App icons and favicons wear the treatment Meridian's and Agora's do: the mark in ink on a soft tile
   (white to warm marble `#E9E6DD`, diagonal), about 57% of the tile's width. 180 px: 105 × 100, stroke 10;
   512 px: 294 × 280, stroke 28; both full bleed (the platform rounds them) with a soft shadow under the mark.
@@ -53,7 +54,10 @@ To set a new size, pick a scale that puts the stroke on whole pixels (0.25 per u
 
 ## Files
 
-- `scripts/mark.py`: the geometry. `scripts/brand.py` renders everything below except `og.png`.
+- `scripts/brand.py` renders the master artwork, icons and LinkedIn images.
+- `assets/studio/assembly.webp` and `assembly-2x.webp` contain both finishes of the sculpture
+  and their shared shadows. The Blender camera in `scripts/emblem.py`, the floor drawing in
+  `assets/studio/construction.svg` and the reflection mask in `assets/emblem.css` share a 68-unit frame.
 - `daedalus-master-ink.svg`, `daedalus-master-reversed.svg`: the master drawing.
 - `daedalus-master-ink.png`, `daedalus-master-reversed.png`: 7560 × 7200, transparent, cropped to the ink (stroke 720).
 - `daedalus-mark-ink.svg`, `daedalus-mark-reversed.svg`: for the web.

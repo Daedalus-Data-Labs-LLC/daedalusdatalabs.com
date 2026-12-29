@@ -4,6 +4,8 @@
   Cache-Control: public, max-age=86400
 /assets/home.css
   Cache-Control: public, max-age=86400
+/assets/emblem.css
+  Cache-Control: public, max-age=86400
 /assets/site.js
   Cache-Control: public, max-age=86400
 /assets/home.js
@@ -12,7 +14,9 @@
   Cache-Control: public, max-age=86400
 /assets/fonts/geist-mono-latin.woff2
   Cache-Control: public, max-age=86400
-/assets/studio/emblem.webp
+/assets/studio/assembly.webp
   Cache-Control: public, max-age=86400
-/assets/studio/emblem-dark.webp
+/assets/studio/assembly-2x.webp
+  Cache-Control: public, max-age=86400
+/assets/studio/construction.svg
   Cache-Control: public, max-age=86400
