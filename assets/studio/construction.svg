@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-17 -17 102 102" fill="none" stroke-width=".056" stroke="#344860">
+  <!-- The orthographic projection of the 42 × 40 drawing onto the studio floor. -->
+  <g transform="matrix(.882948 -.374937 .469472 .705153 9.86867 26.75523)">
+    <path opacity=".5" d="M-40 0h125M-40 40h125M0-40V85M42-40V85M-40 20h125M22-40V85"/>
+    <path opacity=".32" d="M-10 4h71M-10 36h71M4-18V56M38-18V56M-8 8h65M-8 32h65M8-13V54M34-13V54"/>
+    <path opacity=".7" stroke="#a37745" d="M-26-26 65 65M-16-21.657l71 71M-11 3l68 68M-15 4.657l57 57"/>
+    <path stroke="#9d631e" stroke-width=".1" opacity=".7" stroke-dasharray=".25 .22" fill="#344860" fill-opacity=".17"
+          d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"/>
+    <g transform="translate(22 20)">
+      <circle r="20" opacity=".65"/>
+      <circle r="16" opacity=".42"/>
+      <circle r="24" opacity=".56"/>
+      <circle r="27.5" opacity=".35"/>
+      <circle r="32" opacity=".4" stroke-dasharray=".6 .44"/>
+      <g transform="rotate(-20)" stroke="#935719">
+        <circle r="25" opacity=".84" stroke-dasharray="51 56 26 26"/>
+        <circle r="24.55" opacity=".92" pathLength="180" stroke-width=".56" stroke-dasharray=".06 .94"/>
+        <circle r="24.6" opacity=".95" pathLength="36" stroke-width=".85" stroke-dasharray=".018 .982"/>
+      </g>
+      <path d="M-1 0h2M0-1v2" stroke-width=".09"/>
+      <circle r=".32"/>
+    </g>
+    <g id="cross" stroke-width=".1">
+      <path d="M-1 0h2M0-1v2"/>
+      <circle r=".14" fill="#344860"/>
+    </g>
+    <use href="#cross" x="42"/><use href="#cross" y="40"/><use href="#cross" x="42" y="40"/>
+    <g stroke-width=".1" stroke="#935719">
+      <path d="M-4-1V41M-4.55 0h1.1m-1.1 4h1.1m-1.1 4h1.1m-1.1 24h1.1m-1.1 4h1.1m-1.1 4h1.1"/>
+      <path d="M-1 44H43M0 43.45v1.1M4 43.45v1.1M8 43.45v1.1M34 43.45v1.1M38 43.45v1.1M42 43.45v1.1"/>
+    </g>
+  </g>
+</svg>

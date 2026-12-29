@@ -11,6 +11,16 @@
   font-weight: 100 900;
   font-display: swap;
 }
+/* Match the display weight's line metrics and title width while Geist loads. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 520;
+  size-adjust: 103.85%;
+  ascent-override: 96.78%;
+  descent-override: 28.41%;
+  line-gap-override: 0%;
+}
 :root {
   --ink: #0b1526;
   --ground: #f4f3ef;
@@ -93,6 +103,7 @@ figure {
 }
 h1,
 h2 {
+  font-family: Geist, 'Geist Fallback', system-ui, sans-serif;
   font-weight: 520;
   letter-spacing: -0.062em;
   line-height: 0.98;
@@ -201,7 +212,8 @@ p {
   transform-origin: left;
   transition: transform 0.32s var(--ease);
 }
-.links a[aria-current]::after {
+.links a:is(:focus-visible, [aria-current])::after,
+.more:focus-visible::after {
   transform: scaleX(1);
 }
 .contact-link {
@@ -221,6 +233,13 @@ p {
   justify-content: center;
   border: 1px solid var(--rule);
   border-radius: 50%;
+}
+/* Hold the button's space while the deferred script attaches its controls. */
+@media (scripting: enabled) {
+  .theme[hidden] {
+    display: flex !important;
+    visibility: hidden;
+  }
 }
 .theme svg {
   width: 18px;
@@ -450,7 +469,26 @@ p {
   .contact-link {
     transition:
       background-color 0.24s,
-      color 0.24s;
+      color 0.24s,
+      transform 0.24s var(--ease);
+  }
+  .brand .mark,
+  .foot-brand .mark,
+  .theme svg {
+    transition: transform 0.45s var(--ease);
+  }
+  @media (hover: hover) {
+    .brand:hover .mark,
+    .foot-brand a:hover .mark {
+      transform: translateY(-2px) scale(1.04);
+    }
+    .theme:hover svg {
+      transform: rotate(35deg);
+    }
+  }
+  .contact-link:active,
+  .theme:active {
+    transform: scale(0.97);
   }
 }
 @media (prefers-reduced-motion: reduce) {

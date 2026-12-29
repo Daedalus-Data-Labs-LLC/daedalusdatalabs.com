@@ -17,8 +17,8 @@ async function inspectLayout() {
   if (rate) {
     if (matchMedia('(max-width: 760px)').matches) {
       const heading = document.querySelector('.hero h1').getBoundingClientRect();
-      const film = document.querySelector('.hero .film').getBoundingClientRect();
-      if (film.top < heading.bottom) problems.push('artwork before the phone heading');
+      const emblem = document.querySelector('.hero .emblem').getBoundingClientRect();
+      if (emblem.top < heading.bottom) problems.push('artwork before the phone heading');
     }
     rate.value = '60'; // Largest balance in the example
     rate.dispatchEvent(new Event('input'));
@@ -43,7 +43,9 @@ async function inspectLayout() {
     const symbol = document.querySelector('.bull').getBoundingClientRect();
     if (measure.bottom > symbol.top + 0.5) problems.push('Meridian score overlaps ticker');
     for (let i = 0; i < 5; i++) document.querySelector('.prev').click();
-    if (document.querySelector('video').hasAttribute('src')) problems.push('video loaded in reduced motion');
+    if (document.querySelector('.hero').getAnimations({ subtree: true }).length) {
+      problems.push('animated intro in reduced motion');
+    }
   }
   if (root.scrollWidth > root.clientWidth) problems.push('horizontal scroll');
   for (const control of document.querySelectorAll('a, button, input, summary')) {
@@ -177,7 +179,7 @@ async function checkInitialWidth(browser, serve) {
     javaScriptEnabled: false
   });
   await page.route('**/*', serve);
-  for (const sheet of ['home', 'site']) {
+  for (const sheet of ['home', 'site', 'emblem']) {
     await page.route('**/assets/' + sheet + '.css*', (route) => route.abort());
     await page.goto('https://site.test/');
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -194,17 +196,10 @@ async function checkIntroStartup(browser, serve) {
     if (path.startsWith('/assets/studio/')) artwork.push(path);
   });
   await page.route('**/*', serve);
-  // Drive the media events without requiring an H.264 decoder in the test browser.
-  await page.addInitScript(() => {
-    HTMLMediaElement.prototype.canPlayType = () => 'probably';
-    HTMLMediaElement.prototype.play = async function () {
-      this.dispatchEvent(new Event('playing'));
-    };
-  });
+  const started = (tab) => tab.locator('.emblem.assembling').count();
+  const waitForStart = (tab) => tab.locator('.emblem.assembling').waitFor({ state: 'visible', timeout: 3000 });
   await page.setContent('<iframe width="0" height="0" src="https://site.test/"></iframe>');
   const frame = page.frames()[1];
-  const video = frame.locator('.film video');
-  const visibility = () => video.evaluate((el) => getComputedStyle(el).visibility);
   assert.deepEqual(await frame.evaluate(() => [innerWidth, innerHeight]), [0, 0]);
   assert.equal(await frame.locator('main').boundingBox(), null, 'Laid out the homepage without a viewport');
   // Unpinning now would reserve no header space until the first resize callback.
@@ -214,7 +209,7 @@ async function checkIntroStartup(browser, serve) {
     'Unpinned the header before Firefox gave the tab a viewport'
   );
   assert.deepEqual(artwork, [], 'Requested artwork without a viewport');
-  assert.equal(await video.getAttribute('src'), null, 'Intro started without a viewport');
+  assert.equal(await started(frame), 0, 'Intro started without a viewport');
   const opacity = await frame.locator('h1').evaluate((el) => getComputedStyle(el).opacity);
   assert.equal(opacity, '1', 'The first frame starts with invisible text');
   // A usable viewport can arrive before Firefox schedules the first frame.
@@ -252,15 +247,14 @@ async function checkIntroStartup(browser, serve) {
   for (const selector of ['.nav', 'h1', '.primary']) {
     assert.ok(await frame.locator(selector).evaluate(shown), selector + ' missing on the first frame');
   }
-  assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'Only the still should load with the first frame');
-  assert.ok(await frame.locator('.stage').evaluate(shown), 'The tablet still waited for animation frames');
-  assert.equal(await video.getAttribute('src'), null, 'Intro started before the first visible frame');
-  assert.ok(await frame.locator('.replay').isHidden(), 'Playback control appeared without the movie');
+  assert.deepEqual(artwork, ['/assets/studio/assembly.webp'], 'Only the still should load with the first frame');
+  assert.ok(await frame.locator('.assembly').evaluate(shown), 'The tablet still waited for animation frames');
+  assert.equal(await started(frame), 0, 'Intro started before the first visible frame');
+  assert.equal(await frame.locator('.hero button, .hero video').count(), 0, 'Unexpected playback controls');
   await frame.evaluate(() => window.resumeFrames());
-  await video.waitFor({ state: 'visible', timeout: 3000 });
+  await waitForStart(frame);
   assert.deepEqual(await layout(), firstLayout, 'Artwork shifted the text or product sections');
-  assert.equal(await video.getAttribute('src'), '/assets/studio/emblem.mp4');
-  for (const selector of ['.stage', '#meridian', '.gauge', '.cards']) {
+  for (const selector of ['.assembly', '#meridian', '.gauge', '.cards']) {
     assert.ok(await frame.locator(selector).evaluate(shown), selector + ' did not appear on startup');
   }
   // Firefox WebRender failed to compile the SVG drop shadow on Android tablets.
@@ -270,15 +264,18 @@ async function checkIntroStartup(browser, serve) {
     await page.locator('iframe').evaluate((el, w) => (el.width = w), width);
     const gap = await frame.evaluate(() => {
       const text = document.querySelector('.hero .intro p').getBoundingClientRect();
-      return document.querySelector('.film').getBoundingClientRect().left - text.right;
+      // The left edge of the stem at full lift is just over 9% into the transparent square.
+      const box = document.querySelector('.emblem').getBoundingClientRect();
+      return box.left + box.width * 0.09 - text.right;
     });
     assert.ok(gap >= -0.5, 'Intro text overlaps the moving emblem at ' + width);
   }
-  await video.dispatchEvent('ended');
-  assert.equal(await visibility(), 'hidden', 'The last video frame still covers the emblem');
-  assert.match(await frame.locator('.stage').evaluate((el) => getComputedStyle(el).backgroundImage), /emblem\.webp/);
-  await frame.locator('.replay').click();
-  assert.equal(await visibility(), 'visible', 'Replay did not show the video');
+  await frame.locator('.emblem').evaluate((mark) => {
+    for (const animation of mark.getAnimations({ subtree: true })) animation.finish();
+  });
+  await frame.locator('.emblem.lit').waitFor({ timeout: 3000 });
+  const finish = await frame.locator('.bowl').evaluate((el) => getComputedStyle(el, '::after').backgroundImage);
+  assert.match(finish, /assembly\.webp/);
 
   // A restored scroll position must show the requested content even with frames paused.
   await page.setContent('<iframe width="0" height="0" src="https://site.test/"></iframe>');
@@ -322,14 +319,14 @@ async function checkIntroStartup(browser, serve) {
   await delayed.evaluate(() => document.fonts.ready);
   const fontFamily = (el) => getComputedStyle(el).fontFamily;
   assert.match(await delayed.locator('h1').evaluate(fontFamily), /^Geist/, 'The typeface waited for the script');
-  assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'Product artwork loaded before the deferred script');
-  assert.ok(await delayed.locator('.stage').evaluate(shown), 'A slow script held back the tablet still');
+  assert.deepEqual(artwork, ['/assets/studio/assembly.webp'], 'Product artwork loaded before the deferred script');
+  assert.ok(await delayed.locator('.assembly').evaluate(shown), 'A slow script held back the tablet still');
   release();
   await delayed.waitForLoadState('domcontentloaded');
   assert.ok(await delayed.locator('#meridian').evaluate(shown), 'Late script hid visible content');
-  assert.deepEqual(artwork, ['/assets/studio/emblem.webp'], 'A late script loaded the product artwork too early');
+  assert.deepEqual(artwork, ['/assets/studio/assembly.webp'], 'A late script loaded the product artwork too early');
   await delayed.evaluate(() => window.resumeFrames());
-  await delayed.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
+  await waitForStart(delayed);
   assert.equal(await delayed.evaluate(() => document.documentElement.dataset.startup), 'ready');
 
   // The still and product artwork must remain available when home.js fails.
@@ -342,11 +339,11 @@ async function checkIntroStartup(browser, serve) {
     polling: 20,
     timeout: 3000
   });
-  for (const [selector, file] of [
-    ['.stage', 'emblem.webp'],
-    ['.foil', 'sterling-front.svg']
+  for (const [selector, file, pseudo] of [
+    ['.bowl', 'assembly.webp', '::after'],
+    ['.foil .face', 'sterling-front.svg']
   ]) {
-    const background = await fallback.locator(selector).evaluate((el) => getComputedStyle(el).backgroundImage);
+    const background = await fallback.locator(selector).evaluate((el, pseudo) => getComputedStyle(el, pseudo).backgroundImage, pseudo);
     assert.ok(background.includes(file), 'Missing fallback ' + file);
   }
   assert.ok(await fallback.locator('.photo').evaluate(shown), 'Missing Agora illustration');
@@ -368,8 +365,8 @@ async function checkIntroStartup(browser, serve) {
     assert.ok(await phone.locator(selector).evaluate(shown));
     assert.match(await phone.locator(selector).evaluate(fontFamily), /^system-ui/, 'Text waited for the web font');
   }
-  assert.equal(await phone.locator('.film').evaluate(shown), false, 'Painted the film before the heading');
-  assert.equal(await phone.locator('video').getAttribute('src'), null);
+  assert.equal(await phone.locator('.emblem').evaluate(shown), false, 'Painted the emblem before the heading');
+  assert.equal(await started(phone), 0);
   await phone.evaluate(() => document.querySelector('header a[href="#sterling"]').click());
   await phone.waitForFunction(() => document.querySelector('[aria-current]')?.hash === '#sterling', null, {
     polling: 20,
@@ -381,7 +378,7 @@ async function checkIntroStartup(browser, serve) {
   await phone.evaluate(() => document.fonts.ready);
   assert.match(await phone.locator('h1').evaluate(fontFamily), /^Geist/, 'The brand font never returned');
   assert.equal(await phone.locator('header [aria-current]').getAttribute('href'), '#sterling');
-  assert.equal(await phone.locator('video').getAttribute('src'), null, 'Autoplay after leaving the intro');
+  assert.equal(await started(phone), 0, 'Autoplay after leaving the intro');
   await phone.close();
 
   // An anchor resolved in a zero-size tab can be thousands of pixels off after reflow.
@@ -447,25 +444,26 @@ async function checkIntroStartup(browser, serve) {
   await page.addInitScript(pauseFrames);
   await page.goto('https://site.test/');
   assert.ok(await page.locator('h1').evaluate(shown));
-  assert.ok(await page.locator('.stage').evaluate(shown), 'No portrait still before playback');
-  assert.equal(await page.locator('video').getAttribute('src'), null);
+  assert.ok(await page.locator('.assembly').evaluate(shown), 'No portrait still before playback');
+  assert.equal(await started(page), 0);
   await page.evaluate(() => window.resumeFrames());
-  await page.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
+  await waitForStart(page);
 
-  // The saved theme should select one matching still even if the tablet rotates before playback.
+  // Both themes use the same sheet, even if the tablet rotates before playback.
   await page.setViewportSize({ width: 1180, height: 626 });
   await page.addInitScript(() => localStorage.setItem('daedalus-theme', 'dark'));
   artwork.length = 0;
   await page.goto('https://site.test/');
   assert.ok(await page.locator('h1').evaluate(shown));
-  assert.ok(await page.locator('.stage').evaluate(shown), 'No landscape still before playback');
-  assert.deepEqual(artwork, ['/assets/studio/emblem-dark.webp'], 'Expected only the saved theme’s still');
-  assert.equal(await page.locator('video').getAttribute('src'), null);
+  assert.ok(await page.locator('.assembly').evaluate(shown), 'No landscape still before playback');
+  assert.deepEqual(artwork, ['/assets/studio/assembly.webp'], 'Expected just the shared sheet');
+  assert.equal(await started(page), 0);
   await page.setViewportSize({ width: 820, height: 1180 });
-  assert.ok(await page.locator('.stage').evaluate(shown), 'Rotating the tablet hid its still');
+  assert.ok(await page.locator('.assembly').evaluate(shown), 'Rotating the tablet hid its still');
   await page.evaluate(() => window.resumeFrames());
-  await page.locator('.film video').waitFor({ state: 'visible', timeout: 3000 });
-  assert.equal(await page.locator('video').getAttribute('src'), '/assets/studio/emblem-dark.mp4');
+  await waitForStart(page);
+  const finishRow = await page.locator('.bowl').evaluate((el) => getComputedStyle(el, '::after').backgroundPositionY);
+  assert.equal(finishRow, '100%', 'Wrong finish for the saved theme');
 
   // Firefox's tablet tab strip and address bar both reduce the available height.
   const landscape = [
@@ -483,7 +481,7 @@ async function checkIntroStartup(browser, serve) {
     await page.setViewportSize({ width, height });
     const clipped = await page.evaluate(() => {
       const top = document.querySelector('header').getBoundingClientRect().bottom;
-      return ['h1', '.primary', '.replay'].filter((selector) => {
+      return ['.intro .kicker', 'h1', '.primary'].filter((selector) => {
         const box = document.querySelector(selector).getBoundingClientRect();
         return !box.height || box.top < top || box.bottom > innerHeight;
       });
@@ -492,7 +490,7 @@ async function checkIntroStartup(browser, serve) {
   }
   await page.close();
 
-  // A visible stage can still be completely empty until Firefox decodes its background.
+  // A visible container can still be empty until Firefox decodes the sheet.
   // Compare the actual silhouette with and without the still, before any playback.
   for (const theme of ['light', 'dark']) {
     const tablet = await browser.newPage({
@@ -506,9 +504,9 @@ async function checkIntroStartup(browser, serve) {
     const waiting = new Promise((resolve) => {
       allowStill = resolve;
     });
-    const still = theme === 'dark' ? 'emblem-dark.webp' : 'emblem.webp';
+    const still = 'assembly.webp';
     await tablet.route('**/*', async (route) => {
-      if (route.request().url().includes('/studio/emblem')) await waiting;
+      if (route.request().url().includes('/studio/assembly')) await waiting;
       return serve(route);
     });
     await Promise.all([
@@ -516,8 +514,8 @@ async function checkIntroStartup(browser, serve) {
       tablet.goto('https://site.test/', { waitUntil: 'domcontentloaded' })
     ]);
     assert.ok(await tablet.locator('h1').evaluate(shown));
-    assert.equal(await tablet.locator('video').getAttribute('src'), null);
-    const { x, y, width } = await tablet.locator('.stage').boundingBox();
+    assert.equal(await started(tablet), 0);
+    const { x, y, width } = await tablet.locator('.assembly').boundingBox();
     const clip = { x: x + width * 0.1, y: y + width * 0.2, width: width * 0.8, height: width * 0.6 };
     const capture = async () => (await tablet.screenshot({ clip })).toString('base64');
     const early = await capture();
@@ -527,7 +525,9 @@ async function checkIntroStartup(browser, serve) {
     await tablet.waitForLoadState('load');
     const settled = await capture();
     // Firefox may release the composited layer between playback and repainting the still.
-    await tablet.locator('.stage').evaluate((stage) => (stage.style.visibility = 'hidden'));
+    await tablet.locator('.piece').evaluateAll((parts) => {
+      for (const part of parts) part.style.visibility = 'hidden';
+    });
     const missing = await capture();
     const { ink, earlyDiff, missingDiff } = await tablet.evaluate(async (pictures) => {
       const canvas = document.createElement('canvas');
@@ -548,7 +548,7 @@ async function checkIntroStartup(browser, serve) {
     }, [early, settled, missing]);
     assert.ok(ink > 1500 && ink < 8500, `Empty ${theme} artwork after loading the still`);
     assert.ok(earlyDiff < 1000, `Missing or mismatched ${theme} emblem before decode (${earlyDiff}/10000)`);
-    assert.ok(missingDiff < 1000, `Lost ${theme} emblem with the video layer hidden (${missingDiff}/10000)`);
+    assert.ok(missingDiff < 1000, `Lost ${theme} emblem with the textures hidden (${missingDiff}/10000)`);
     await tablet.close();
   }
 
@@ -569,7 +569,7 @@ async function checkIntroStartup(browser, serve) {
   });
   // Fetch the tablet still in parallel with the CSS, even when the page cannot yet be painted.
   await Promise.all([
-    slow.waitForRequest('**/assets/studio/emblem.webp', { timeout: 3000 }),
+    slow.waitForRequest('**/assets/studio/assembly.webp', { timeout: 3000 }),
     slow.goto('https://site.test/', { waitUntil: 'commit' })
   ]);
   await slow.waitForFunction(() => document.querySelector('link[href*="home.css"]')?.sheet, null, {
@@ -583,7 +583,7 @@ async function checkIntroStartup(browser, serve) {
   const fonts = () => slow.locator('h1, .primary').evaluateAll((els) => els.map((el) => getComputedStyle(el).fontFamily));
   assert.ok(await slow.locator('h1').evaluate(shown));
   assert.deepEqual(await fonts(), ['system-ui, sans-serif', 'system-ui, sans-serif']);
-  await slow.locator('.stage').waitFor({ state: 'visible', timeout: 3000 });
+  await slow.locator('.assembly').waitFor({ state: 'visible', timeout: 3000 });
   assert.equal(await slow.evaluate(() => document.fonts.status), 'loading');
   // Switching fonts across the whole document can cancel native scroll anchoring.
   // Exercise keyboard navigation while the fallback is on screen.
@@ -601,11 +601,11 @@ async function checkIntroStartup(browser, serve) {
   await slow.evaluate(() => document.fonts.ready);
   await slow.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert.ok(Math.abs((await sterlingGap()) - beforeSwap) < 2, 'Font swap moved the selected section');
-  assert.deepEqual(await fonts(), ['Geist, system-ui, sans-serif', 'Geist, system-ui, sans-serif']);
+  for (const font of await fonts()) assert.match(font, /^Geist,/);
   await slow.close();
 }
 
-// Check what can paint as the parser reaches the heading and the video, before deferred scripts run.
+// Check what can paint as the parser reaches the heading and the end of the intro, before deferred scripts run.
 async function checkTabletHeading(browser, serve) {
   const page = await browser.newPage({ viewport: { width: 1180, height: 626 }, hasTouch: true });
   const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -615,15 +615,15 @@ async function checkTabletHeading(browser, serve) {
     );
   </script>`;
   const body = html
-    .replace('</h1>', '</h1>' + probe('artAtHeading', ['.film .relief', '.film .stage']))
-    .replace(/<template\b|<video\b/, (tag) => probe('introAtVideo', ['.hero h1', '.hero .primary']) + tag);
+    .replace('</h1>', '</h1>' + probe('artAtHeading', ['.emblem .relief', '.emblem .assembly']))
+    .replace('</section>', probe('introReady', ['.hero h1 span', '.hero .primary']) + '</section>');
   await page.route('**/*', (route) => {
     if (route.request().url() !== 'https://site.test/') return serve(route);
     return route.fulfill({ contentType: 'text/html', body });
   });
   await page.goto('https://site.test/');
   assert.equal(await page.evaluate(() => window.artAtHeading), true, 'Missing emblem at the heading');
-  assert.equal(await page.evaluate(() => window.introAtVideo), true, 'Missing intro at the video');
+  assert.equal(await page.evaluate(() => window.introReady), true, 'Missing text at the end of the intro');
   await page.close();
 }
 
@@ -640,7 +640,7 @@ async function checkTabletStill(browser, serve) {
   await page.route('**/*', serve);
   page.on('request', (request) => {
     const file = new URL(request.url()).pathname;
-    if (request.resourceType() === 'image' && file.startsWith('/assets/studio/emblem') && file.endsWith('.webp')) {
+    if (request.resourceType() === 'image' && file.startsWith('/assets/studio/assembly') && file.endsWith('.webp')) {
       images.push(file);
     }
   });
@@ -652,14 +652,19 @@ async function checkTabletStill(browser, serve) {
       return read(url, options);
     };
   });
-  const background = () => page.locator('.stage').evaluate((node) => getComputedStyle(node).backgroundImage);
+  const background = () => page.locator('.bowl').evaluate((node) => getComputedStyle(node, '::after').backgroundImage);
   const capture = async () => {
     await page.evaluate(() => document.fonts.ready);
     return page.screenshot({ clip: { x: 620, y: 105, width: 480, height: 435 } });
   };
   for (const theme of ['light', 'dark']) {
-    const file = '/assets/studio/emblem' + (theme === 'dark' ? '-dark' : '') + '.webp';
-    if (theme === 'dark') await page.evaluate(() => localStorage.setItem('daedalus-theme', 'dark'));
+    const file = '/assets/studio/assembly.webp';
+    if (theme === 'dark') {
+      await page.evaluate(() => {
+        localStorage.setItem('daedalus-theme', 'dark');
+        localStorage.removeItem('daedalus-emblem');
+      });
+    }
     images.length = 0;
     await page.goto('https://site.test/');
     await page.waitForFunction(() => localStorage.getItem('daedalus-emblem'), null, { timeout: 3000 });
@@ -669,18 +674,18 @@ async function checkTabletStill(browser, serve) {
     await page.reload();
     assert.match(await background(), /data:image\/webp;base64,/);
     assert.deepEqual(await page.evaluate(() => window.reads), []);
-    assert.deepEqual(images, [file], 'Only the matching still should be requested on a cache miss');
+    assert.deepEqual(images, [file], 'Expected one sheet request per cache miss');
     assert.ok(original.equals(await capture()), 'Cached pixels changed in ' + theme + ' mode');
   }
 
-  // Neither stale nor undecodable data should leave the stage without the full still.
+  // Neither stale nor undecodable data should leave the emblem without the full sheet.
   const key = 'daedalus-emblem';
   const valid = await page.evaluate((key) => localStorage.getItem(key), key);
   for (const entry of [valid.replace(/\/\d+\//, '/0/'), valid.slice(0, -25000)]) {
     await page.evaluate(([key, value]) => localStorage.setItem(key, value), [key, entry]);
     await page.reload();
     await page.waitForFunction(
-      () => getComputedStyle(document.querySelector('.stage')).backgroundImage.includes('emblem-dark.webp'),
+      () => getComputedStyle(document.querySelector('.bowl'), '::after').backgroundImage.includes('assembly.webp'),
       null,
       { timeout: 3000 }
     );
@@ -693,7 +698,7 @@ async function checkTabletStill(browser, serve) {
     });
   });
   await page.reload();
-  assert.ok((await background()).includes('emblem.webp'));
+  assert.ok((await background()).includes('assembly.webp'));
   assert.deepEqual(await page.evaluate(() => window.reads), []);
   await page.close();
 }

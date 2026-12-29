@@ -5,29 +5,46 @@
   const meta = document.querySelector('meta[name="theme-color"]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  function applyTheme(theme) {
+  // A shared fragment URL should open at its destination without touring the page first.
+  if (location.hash) {
+    root.style.scrollBehavior = 'auto';
+    window.addEventListener('pageshow', () => {
+      requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'));
+    }, { once: true });
+  }
+
+  // Keep the requested theme independent of the asynchronous snapshot callback.
+  let theme = root.dataset.theme;
+  let transition;
+  function applyTheme() {
     root.dataset.theme = theme;
     const dark = theme === 'dark';
     button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
     button.setAttribute('aria-label', button.title);
     meta.content = dark ? '#0B1526' : '#F4F3EF';
-    document.dispatchEvent(new Event('themechange'));
   }
 
-  applyTheme(root.dataset.theme);
+  applyTheme();
   button.hidden = false;
   button.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    theme = theme === 'dark' ? 'light' : 'dark';
     try {
-      localStorage.setItem('daedalus-theme', next);
+      localStorage.setItem('daedalus-theme', theme);
     } catch {}
-    if (document.startViewTransition && !reduced.matches) {
-      const { left, top, width, height } = button.getBoundingClientRect();
-      root.style.setProperty('--theme-center', `${left + width / 2}px ${top + height / 2}px`);
-      document.startViewTransition(() => applyTheme(next));
-    } else {
-      applyTheme(next);
+    if (!document.startViewTransition || reduced.matches || transition) {
+      transition?.skipTransition();
+      applyTheme();
+      return;
     }
+    const { left, top, width, height } = button.getBoundingClientRect();
+    root.style.setProperty('--theme-center', `${left + width / 2}px ${top + height / 2}px`);
+    transition = document.startViewTransition(applyTheme);
+    // A second click can skip the reveal before the browser takes its first snapshot.
+    transition.ready.catch(() => {});
+    transition.finished.then(() => { transition = null; });
+  });
+  reduced.addEventListener('change', () => {
+    if (reduced.matches) transition?.skipTransition();
   });
 
   // Keep wrapped navigation clear of fragment links. On short screens let it scroll away.
@@ -54,6 +71,7 @@
   }));
   const contact = document.getElementById('contact');
   let contactScrollY = null;
+  let activeLink;
 
   function currentSection() {
     // A tall screen can show the next product below a selected section, or
@@ -92,10 +110,10 @@
     if (!links.length) return;
     const current = currentSection();
     contactScrollY = current?.link.hash === '#contact' ? scrollY : null;
-    for (const { link } of links) {
-      if (link === current?.link) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
+    if (activeLink === current?.link) return;
+    activeLink?.removeAttribute('aria-current');
+    activeLink = current?.link;
+    activeLink?.setAttribute('aria-current', 'location');
   }
   markSection();
   window.addEventListener('scroll', markSection, { passive: true });

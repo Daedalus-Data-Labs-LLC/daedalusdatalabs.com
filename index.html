@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <!-- Keep intrinsic media sizes from widening the page before the stylesheets load. -->
     <style>
-      img,
-      video {
+      img {
         max-width: 100%;
         height: auto;
       }
@@ -46,21 +45,21 @@
         if (localStorage.getItem('daedalus-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch {}
       // Firefox can use a desktop layout on a touch tablet without reporting a coarse pointer.
-      const touchHome =
-        (!location.hash || location.hash === '#top') &&
-        navigator.maxTouchPoints > 0 &&
-        matchMedia('(hover: none)').matches;
+      const atHome = !location.hash || location.hash === '#top';
+      const touchHome = atHome && navigator.maxTouchPoints > 0 && matchMedia('(hover: none)').matches;
       if (innerWidth <= 1 || innerHeight <= 1 || touchHome) {
         document.documentElement.dataset.startup = 'pending';
       }
-      // A tablet tab can still be 0 × 0 here. Decode just its matching still alongside the CSS.
-      if (touchHome && window === window.top && !document.hidden && screen.width >= 761) {
+      // Start decoding alongside the CSS. A foreground tablet tab can still be 0 × 0 here.
+      const tablet = touchHome && window === window.top && !document.hidden && screen.width >= 761;
+      if (tablet || (innerWidth > 1 && innerHeight > 1)) {
         const root = document.documentElement;
-        const theme = root.dataset.theme;
-        const url = theme === 'dark' ? '/assets/studio/emblem-dark.webp' : '/assets/studio/emblem.webp';
+        const url = devicePixelRatio > 1 ? '/assets/studio/assembly-2x.webp' : '/assets/studio/assembly.webp';
         const still = new Image();
-        still.fetchPriority = 'high';
-        still.decoding = 'sync';
+        still.fetchPriority = atHome ? 'high' : 'auto';
+        still.decoding = tablet ? 'sync' : 'async';
+        const useVector = () => { root.dataset.artwork = 'fallback'; };
+        still.onerror = useVector;
 
         // Firefox can paint before the HTTP cache hands the still to the decoder.
         // Reuse a single copy for the UTC day, even in the tablet's desktop mode.
@@ -69,8 +68,8 @@
           const prefix = `${url}/${Math.floor(Date.now() / 86400000)}/`;
           const entry = localStorage.getItem(key);
           const data = entry?.startsWith(prefix) && entry.slice(prefix.length);
-          if (data && data.length <= 110000 && /^UklGR[A-Za-z0-9+/]+={0,2}$/.test(data)) {
-            const property = '--emblem-' + theme;
+          if (data && data.length <= 420000 && /^UklGR[A-Za-z0-9+/]+={0,2}$/.test(data)) {
+            const property = '--assembly-image';
             const src = 'data:image/webp;base64,' + data;
             root.style.setProperty(property, `url("${src}")`);
             still.onerror = () => {
@@ -78,6 +77,8 @@
               try {
                 localStorage.removeItem(key);
               } catch {}
+              still.onerror = useVector;
+              still.src = url;
             };
             return src;
           }
@@ -85,18 +86,18 @@
           if (entry) localStorage.removeItem(key);
           // Only copy an already downloaded image. A cache miss must never start another transfer.
           window.addEventListener('load', async () => {
-            if (!still.naturalWidth || root.dataset.theme !== theme) return;
+            if (!still.naturalWidth) return;
             try {
               const response = await fetch(url, { mode: 'same-origin', cache: 'only-if-cached' });
               if (!response.ok || response.headers.get('content-type') !== 'image/webp') return;
               const bytes = await response.bytes();
-              if (bytes.length && bytes.length <= 80000) localStorage.setItem(key, prefix + bytes.toBase64());
+              if (bytes.length && bytes.length <= 315000) localStorage.setItem(key, prefix + bytes.toBase64());
             } catch {}
           });
         }
 
         let saved;
-        if (navigator.userAgent.includes('Firefox/') && Uint8Array.prototype.toBase64) {
+        if (tablet && navigator.userAgent.includes('Firefox/') && Uint8Array.prototype.toBase64) {
           try {
             saved = cachedStill();
           } catch {}
@@ -105,10 +106,11 @@
         still.decode?.().catch(() => {});
       }
     </script>
-    <link rel="stylesheet" href="/assets/site.css?v=12" />
-    <link rel="stylesheet" href="/assets/home.css?v=18" />
+    <link rel="stylesheet" href="/assets/site.css?v=19" />
+    <link rel="stylesheet" href="/assets/home.css?v=19" />
+    <link rel="stylesheet" href="/assets/emblem.css?v=19" />
     <script>
-      // Keep this script after both stylesheets so Firefox can't paint an unstyled page.
+      // Keep this script after the stylesheets so Firefox can't paint an unstyled page.
       if (document.documentElement.dataset.startup) {
         const root = document.documentElement;
         // Firefox can draw the icons without their labels while activating the preloaded font.
@@ -134,8 +136,8 @@
         document.addEventListener('readystatechange', showStill, { once: true });
       }
     </script>
-    <script defer src="/assets/site.js?v=13"></script>
-    <script defer src="/assets/home.js?v=14"></script>
+    <script defer src="/assets/site.js?v=19"></script>
+    <script defer src="/assets/home.js?v=19"></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -147,9 +149,9 @@
     <header class="nav">
       <div class="wrap masthead">
         <a class="brand" href="#top" aria-label="Daedalus Data Labs home"
-          ><svg class="mark" width="42" height="40" viewBox="0 0 42 40" aria-hidden="true">
+          ><svg class="mark" width="42" height="40" viewBox="0 0 42 40" fill="currentColor" aria-hidden="true">
             <path
-              fill="currentColor"
+              id="studio-mark"
               d="M0 0L4 4L4 36L16.343 36L20.343 40L0 40ZM25.662 39.662A20 20 0 0 0 22 0L5.657 0L9.657 4L22 4A16 16 0 0 1 22 36ZM8 8L22 8A12 12 0 0 1 22 32L8 32ZM12 12L12 28L22 28A8 8 0 0 0 22 12Z"
             /></svg
         ></a>
@@ -176,79 +178,65 @@
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="studio">
         <div class="wrap">
-          <div class="film" aria-hidden="true">
-            <!-- Reference the finished drawing in one step. Firefox can paint
-                 between paths while parsing a streamed response. -->
-            <svg class="relief" width="0" height="0" viewBox="0 0 864 864">
-              <defs>
-                <linearGradient id="emblem-enamel" gradientUnits="userSpaceOnUse" x1="155" y1="207" x2="455" y2="368">
-                  <stop stop-color="var(--glint, #dce5ec)" />
-                  <stop offset=".48" stop-color="var(--steel, #536680)" />
-                  <stop offset="1" stop-color="var(--face, #223249)" />
-                </linearGradient>
-                <g id="emblem-drawing">
-                  <path
-                    fill="var(--shadow, #b5b7ba)"
-                    d="M99 319L356 645 574 589 606 670 358 746Z
-                       M721 302Q839 538 674 645L569 549Q751 443 721 302Z
-                       M241 350L371 536 550 457 616 335 690 430 562 556 416 609Z
-                       M168 285L249 263 290 373 199 341Z M305 342L475 284Q570 269 585 390Q513 338 350 426Z" />
-                  <path
-                    fill="var(--shade, #717881)"
-                    d="M96 319L128 339 333 681 330 695Z
-                       M238 332L381 564 519 500 523 539 385 597Z
-                       M237 303L388 220Q606 176 668 325Q581 189 393 263L243 324Z
-                       M317 345Q527 221 587 386Q513 313 325 384Z" />
-                  <path
-                    fill="var(--rim, #0b1726)"
-                    d="M168 249V290L236 308 403 244C535 197 695 289 691 388L711 337C690 197 512 130 384 186Z
-                       M741 342C758 458 700 538 638 573L574 556V516Q701 458 711 337Z
-                       M241 315V358L382 582 551 514C618 488 643 429 636 355L604 358Q607 446 382 521Z
-                       M311 300V373L433 326C494 304 564 324 582 386L611 337Q531 201 311 300Z
-                       M99 277V320L333 697 574 602V562L333 633Z" />
-                  <path fill="var(--cut, #4e5660)" d="M99 277V320L333 697V656ZM241 315V358L382 582V542Z" />
-                  <path
-                    fill="url(#emblem-enamel)"
-                    fill-rule="evenodd"
-                    stroke="var(--highlight, #94a5b8)"
-                    stroke-width="1.5"
-                    d="M168 249L370 169C486 125 640 165 704 253C777 352 742 469 638 533L574 516C680 473 721 370 668 283C621 211 501 168 393 206L236 267Z
-                       M242 315L406 249C491 217 590 247 624 312C658 383 616 451 552 475L382 542Z
-                       M310 333L405 487 523 441C575 421 599 376 580 335C558 286 492 262 430 286Z
-                       M100 277L167 294 356 601 504 543 573 562 333 656Z" />
-                </g>
-              </defs>
-              <use href="#emblem-drawing" />
-            </svg>
-            <div class="stage"></div>
+          <div class="emblem" aria-hidden="true">
+            <div class="drawing"></div>
+            <div class="compass">
+              <svg viewBox="0 0 103 103" fill="none">
+                <defs>
+                  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+                    <stop stop-color="#a25d1c" stop-opacity="0" />
+                    <stop offset=".65" stop-color="#c08547" />
+                    <stop offset="1" stop-color="#ffc979" />
+                  </linearGradient>
+                </defs>
+                <path d="M0 3A100 100 0 0 1 100 103" stroke="url(#brass)" stroke-width=".52" />
+                <path d="M0 3A100 100 0 0 1 100 103" stroke="url(#brass)" stroke-width="2.2" opacity=".26" />
+                <path d="M100 98L101.6 103 100 108 98.4 103Z" fill="#f4cb8a" stroke="#a46629" stroke-width=".4" />
+              </svg>
+            </div>
+            <div class="assembly">
+              <svg class="relief" width="0" height="0" viewBox="0 0 68 68">
+                <defs>
+                  <linearGradient id="metal" x2=".9" y2=".4">
+                    <stop stop-color="var(--bright)" />
+                    <stop offset="1" stop-color="var(--shade)" />
+                  </linearGradient>
+                  <linearGradient id="edge">
+                    <stop stop-color="#555e6b" />
+                    <stop offset=".68" stop-color="#101623" />
+                    <stop offset="1" stop-color="#404957" />
+                  </linearGradient>
+                  <g id="solid" transform="matrix(.882948 -.374937 .469472 .705153 9.86867 23.80632)">
+                    <!-- Project the five visible edges to the base, 4.7 units below the face. -->
+                    <path
+                      fill="url(#edge)"
+                      stroke="#957857"
+                      stroke-width=".06"
+                      d="M0 0V40H20.343l-1.663 3.127H-1.663V3.127Z
+                         M5.657 0l4 4H22A16 16 0 0 1 36.127 27.512l-1.663 3.127A16 16 0 0 0 20.337 7.127H7.994l-4-4Z
+                         M22 36l3.662 3.662A20 20 0 0 0 39.659 29.389l-1.663 3.127A20 20 0 0 1 23.999 42.789l-3.662-3.662Z
+                         M8 8V32H22A12 12 0 0 0 32.595 25.634l-1.663 3.127A12 12 0 0 1 20.337 35.127H6.337V11.127Z
+                         M12 12H22A8 8 0 0 1 29.064 23.756l-1.663 3.127A8 8 0 0 0 20.337 15.127H10.337Z"
+                    />
+                    <use href="#studio-mark" fill="url(#metal)" stroke="#a7b3be" stroke-width=".12" />
+                  </g>
+                </defs>
+                <use href="#solid" />
+              </svg>
+              <div class="piece bowl"></div>
+              <div class="piece stem"></div>
+              <div class="piece core"></div>
+            </div>
+            <div class="polish"><span class="shine"></span></div>
           </div>
           <div class="intro">
-            <h1 id="studio">Daedalus<br />Data Labs</h1>
-            <p>
-              A student-founded software studio building apps for investors, students and trading card vendors.
-            </p>
+            <div class="kicker"><i></i>Student-founded software studio</div>
+            <h1 id="studio"><span>Daedalus</span> <span>Data Labs</span></h1>
+            <p>We build apps for investors, college students and trading card vendors.</p>
             <a class="more primary" href="#meridian"
               >Explore our apps <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
             ></a>
           </div>
-          <template id="intro-video">
-            <video
-              width="864"
-              height="864"
-              muted
-              playsinline
-              preload="none"
-              tabindex="-1"
-              data-light="/assets/studio/emblem.mp4"
-              data-dark="/assets/studio/emblem-dark.mp4"
-            ></video>
-          </template>
-          <button class="replay" type="button" hidden>
-            <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 11a9 9 0 1 1 2.1 7M3 4v7h7" />
-            </svg>
-            <span>Replay</span>
-          </button>
         </div>
       </section>
       <section class="product meridian" id="meridian" aria-labelledby="meridian-title">
@@ -343,10 +331,10 @@
               <div class="gauge">
                 <svg viewBox="0 0 400 400" aria-hidden="true" fill="none">
                   <defs>
-                    <linearGradient id="gold" x2="1" y2=".62">
-                      <stop stop-color="#aa7131" />
-                      <stop offset=".45" stop-color="#e4bd7d" />
-                      <stop offset="1" stop-color="#955f20" />
+                    <linearGradient id="gold" x1="0" y1="1" x2="1" y2=".2">
+                      <stop stop-color="#a46e2a" />
+                      <stop offset=".52" stop-color="#e4bd7d" />
+                      <stop offset="1" stop-color="#b88036" />
                     </linearGradient>
                   </defs>
                   <circle cx="200" cy="200" r="189" stroke="#beaa88" stroke-width=".55" />
@@ -387,16 +375,24 @@
                     stroke-width="6"
                     stroke-linecap="round"
                   />
-                  <path
-                    id="goldarc"
-                    d="M96.76 303.24A146 146 0 1 1 303.24 303.24"
-                    stroke="url(#gold)"
-                    stroke-width="6"
-                    stroke-linecap="round"
-                    pathLength="100"
-                    stroke-dasharray="92 100"
-                  />
-                  <g class="hand" transform="rotate(113.4 200 200)">
+                  <circle cx="96.76" cy="303.24" r="3" fill="#ab7735" />
+                </svg>
+                <div class="arc start">
+                  <svg viewBox="0 0 400 400" stroke-linecap="round" aria-hidden="true">
+                    <path
+                      id="goldarc"
+                      d="M200 346a146 146 0 0 1 0-292"
+                      stroke="url(#gold)"
+                      fill="none"
+                      stroke-width="6"
+                    />
+                  </svg>
+                </div>
+                <div class="arc end">
+                  <svg viewBox="0 0 400 400" aria-hidden="true"><use href="#goldarc" /></svg>
+                </div>
+                <svg class="hand" viewBox="0 0 400 400" aria-hidden="true">
+                  <g>
                     <path fill="#6b400e" fill-opacity=".18" d="M200 17.5 207.5 44 200 71l-7.5-27Z" />
                     <path fill="#76440f" d="m200 16 6.5 26L200 68l-6.5-26Z" />
                     <path fill="#e5b969" d="M200 16v52l-6.5-26Z" />
@@ -433,6 +429,8 @@
           class="photo"
           src="/assets/studio/campus.webp"
           loading="lazy"
+          decoding="async"
+          fetchpriority="low"
           width="1536"
           height="1024"
           alt="Illustration of friends on a college quad at sunset."
@@ -552,8 +550,8 @@
             </details>
           </div>
           <div class="shot cards" aria-hidden="true">
-            <div class="card obverse"></div>
-            <div class="card foil"></div>
+            <div class="card obverse"><div class="face"><span class="shine"></span></div></div>
+            <div class="card foil"><div class="face"><span class="shine"></span></div></div>
           </div>
         </div>
       </section>
