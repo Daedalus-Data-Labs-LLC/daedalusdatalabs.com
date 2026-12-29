@@ -67,7 +67,7 @@
         </div>
       </div>
       <h1>Sterling privacy policy</h1>
-      <p class="meta">Last updated <time datetime="2026-12-28">December 28, 2026</time></p>
+      <p class="meta">Last updated <time datetime="2026-12-29">December 29, 2026</time></p>
 
       <p>
         Daedalus Data Labs, LLC makes Sterling. You can scan cards, set prices and keep your ledger and stock on
@@ -75,14 +75,14 @@
         open in a browser without installing Sterling.
       </p>
       <p>
-        <strong>Live payments are off.</strong> Sterling currently uses Stripe’s test environment. Test payments
-        move no money and leave your ledger and stock unchanged. We store test accounts, deals and receipts
-        online. Use only test payment details.
+        <strong>Live payments are off.</strong> In builds marked <strong>Stripe sandbox</strong>, use only test
+        payment details. Test payments move no money and leave your ledger and stock unchanged. We store test
+        accounts, deals and receipts online. When payments are paused, you can still manage your account.
       </p>
       <nav aria-label="On this page">
         <p class="note">
           <a href="#guest-receipts">Guest&nbsp;receipts</a> · <a href="#accounts">Online&nbsp;accounts</a> ·
-          <a href="#stripe">Stripe&nbsp;payments</a> · <a href="#choices">Your&nbsp;choices</a>
+          <a href="#stripe">Stripe&nbsp;payments</a> · <a href="#choices">Account&nbsp;deletion</a>
         </p>
       </nav>
 
@@ -93,8 +93,9 @@
       </p>
       <p>
         <strong>Anyone with the receipt link can view it without signing in.</strong> The receipt shows the
-        seller’s name and support email, receipt number, date, cards, prices, total and any recorded refund or
-        dispute. It doesn’t display the buyer’s email. Keep the link private, especially on a shared device.
+        seller’s contact details, receipt number, date, cards, prices and total. It also shows any recorded return
+        policy, included sales tax, refunds or disputes. It doesn’t display the buyer’s email. Keep the link
+        private, especially on a shared device.
       </p>
       <p>
         To save an eligible purchase to your account, sign in to Sterling, choose
@@ -131,9 +132,11 @@
         Stripe account ID and seller status to check whether you can take payments and receive payouts.
       </p>
       <p>
-        We send Stripe the seller account, deal reference, amount and currency. Guest checkout also includes
-        the item descriptions and prices. Stripe collects checkout details such as your email, billing information
-        and card or wallet details. The seller may see customer and payment details in their Stripe account.
+        We store the seller’s selected return policy and the sales tax amount they enter for a payment. We send
+        these details to Stripe with the seller account, deal reference, amount and currency. Guest checkout
+        also includes item descriptions and prices. Stripe collects checkout details such as your email, billing
+        information and card or wallet details. The seller may see customer and payment details in their Stripe
+        account. Read about <a href="/sterling/support/#returns">returns, refunds and sales tax</a>.
       </p>
       <p>
         To verify payments and keep receipts current, we record Stripe transaction IDs, the payment method
@@ -174,24 +177,33 @@
         Please leave out sign-in codes, payment details and private links.
       </p>
 
-      <h2 id="choices">Your choices and records</h2>
+      <h2 id="choices">Delete your Sterling account</h2>
       <p>
-        In <strong>Settings → Join a deal, sell or see receipts</strong>, you can sign out on this phone or
-        choose <strong>Close checkout profile</strong> after pending checkouts finish. Closing cancels open
-        offers, unlinks the profile from your login and ends access to receipts through that profile.
-        Your Sterling login, Stripe account, local ledger and backups remain.
+        In versions with in-app deletion, sign in and go to <strong>Settings → Help and privacy → Delete Sterling
+        account</strong>. Review what will be deleted, request a fresh email code and confirm in the app. Deleting
+        the login affects both test and live profiles and older Sterling versions that share it. You’ll lose access
+        to online receipts, and we’ll remove your profiles and any older cloud books tied to the login.
       </p>
       <p>
-        We retain transaction records, including seller contact details on existing receipts, to support
-        trading partners, handle refunds and disputes, prevent fraud and meet legal obligations. Closing a
-        profile doesn’t erase those records or disable guest receipt links. We keep support messages as
-        long as needed to help you.
+        Most requests complete right away. Allow up to seven days if we need to review a payment, a linked
+        sign-in or older records. Your iPhone keeps a private confirmation number in secure storage. Return to
+        the same screen to check the result. We record the request, its status and timing, and remove its link
+        to your account when deletion completes.
       </p>
       <p>
-        To request access, correction or deletion of your information, including full Sterling account deletion,
+        Open offers are cancelled. A payment already in progress must be resolved. Trading partners keep their
+        receipts, and private receipt links can still work. We replace a deleted seller’s contact information
+        on linked Sterling receipts with a support contact. We keep transaction details needed for receipts,
+        refunds, disputes and legal obligations. Copies that others already saved may contain the original details.
+        A deletion doesn’t issue a refund or erase your local ledger, device backups or separate Stripe account.
+      </p>
+      <p>
+        Older versions may offer <strong>Close checkout profile</strong>. This only unlinks a profile. The shared
+        login remains. We keep a private reference so we can find that profile during a later deletion request.
+        To request access, correction or deletion, including if you use an older version or checked out as a guest,
         email <a href="mailto:contact@daedalusdatalabs.com">contact@<wbr />daedalusdatalabs.com</a>.
-        We may need to verify your identity and retain records required by law. You control copies on your
-        devices and in your backups. Contact Stripe separately to manage your Stripe account.
+        We may need to verify your identity. We keep support messages as long as needed to help you. Manage
+        your Stripe account separately with Stripe.
       </p>
 
       <h2>Children</h2>
