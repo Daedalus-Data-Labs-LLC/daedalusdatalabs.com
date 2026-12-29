@@ -1,6 +1,7 @@
 // Offline layout checks with both local and fallback fonts and classic scrollbars.
 const { chromium } = require('playwright');
 const path = require('node:path');
+const { readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 
 const pages = ['/', '/sterling/support/', '/sterling/privacy/'];
@@ -604,6 +605,28 @@ async function checkIntroStartup(browser, serve) {
   await slow.close();
 }
 
+// Check what can paint as the parser reaches the heading and the video, before deferred scripts run.
+async function checkTabletHeading(browser, serve) {
+  const page = await browser.newPage({ viewport: { width: 1180, height: 626 }, hasTouch: true });
+  const html = readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const probe = (name, selectors) => `<script>
+    window.${name} = ${JSON.stringify(selectors)}.every(selector =>
+      document.querySelector(selector)?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+    );
+  </script>`;
+  const body = html
+    .replace('</h1>', '</h1>' + probe('artAtHeading', ['.film .relief', '.film .stage']))
+    .replace(/<template\b|<video\b/, (tag) => probe('introAtVideo', ['.hero h1', '.hero .primary']) + tag);
+  await page.route('**/*', (route) => {
+    if (route.request().url() !== 'https://site.test/') return serve(route);
+    return route.fulfill({ contentType: 'text/html', body });
+  });
+  await page.goto('https://site.test/');
+  assert.equal(await page.evaluate(() => window.artAtHeading), true, 'Missing emblem at the heading');
+  assert.equal(await page.evaluate(() => window.introAtVideo), true, 'Missing intro at the video');
+  await page.close();
+}
+
 // Route interception disables the browser cache. Check the cache mode explicitly
 // and serve the original WebP for the cache-only read.
 async function checkTabletStill(browser, serve) {
@@ -693,6 +716,7 @@ async function check() {
       if (fonts === 'local') {
         await checkInitialWidth(browser, serve);
         await checkIntroStartup(browser, serve);
+        await checkTabletHeading(browser, serve);
         await checkTabletStill(browser, serve);
       }
       const touch = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true, isMobile: true });

@@ -135,7 +135,7 @@
       }
     </script>
     <script defer src="/assets/site.js?v=13"></script>
-    <script defer src="/assets/home.js?v=13"></script>
+    <script defer src="/assets/home.js?v=14"></script>
   </head>
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
@@ -220,18 +220,7 @@
               </defs>
               <use href="#emblem-drawing" />
             </svg>
-            <div class="stage">
-              <video
-                width="864"
-                height="864"
-                muted
-                playsinline
-                preload="none"
-                tabindex="-1"
-                data-light="/assets/studio/emblem.mp4"
-                data-dark="/assets/studio/emblem-dark.mp4"
-              ></video>
-            </div>
+            <div class="stage"></div>
           </div>
           <div class="intro">
             <h1 id="studio">Daedalus<br />Data Labs</h1>
@@ -242,6 +231,18 @@
               >Explore our apps <svg class="arrow" aria-hidden="true" viewBox="0 0 20 20"><use href="#out" /></svg
             ></a>
           </div>
+          <template id="intro-video">
+            <video
+              width="864"
+              height="864"
+              muted
+              playsinline
+              preload="none"
+              tabindex="-1"
+              data-light="/assets/studio/emblem.mp4"
+              data-dark="/assets/studio/emblem-dark.mp4"
+            ></video>
+          </template>
           <button class="replay" type="button" hidden>
             <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 11a9 9 0 1 1 2.1 7M3 4v7h7" />
