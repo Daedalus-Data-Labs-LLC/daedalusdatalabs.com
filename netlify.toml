@@ -1,0 +1,5 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Vercel handles production and previews. Skip Git builds on the old connection.
+[build]
+  ignore = "exit 0"

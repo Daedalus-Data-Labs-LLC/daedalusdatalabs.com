@@ -8,25 +8,21 @@ const root = join(__dirname, '..');
 const pages = ['/', '/sterling/support/', '/sterling/privacy/'];
 const primary = 'https://daedalusdatalabs.com';
 const www = 'www.daedalusdatalabs.com';
-const cache = new Map();
+const oneDay = 'public, max-age=86400';
+const cache = new Set();
 
-// Only accept the exact path + Cache-Control pairs used in this site's _headers.
-const lines = readFileSync(join(root, '_headers'), 'utf8').split(/\r?\n/)
-  .map(line => line.trim()).filter(line => line && !line.startsWith('#'));
-for (let i = 0; i < lines.length; i += 2) {
-  const path = lines[i];
-  assert.match(path, /^\/assets\/[\w./-]+$/);
-  assert.ok(!cache.has(path) && statSync(join(root, path)).isFile(), path);
-  const header = /^Cache-Control:\s*(.+)$/i.exec(lines[i + 1]);
-  assert.ok(header, 'Missing Cache-Control for ' + path);
-  cache.set(path, header[1]);
+// Use Vercel's rules as the asset list. HTML must always revalidate.
+for (const { source, headers } of config.headers) {
+  const controls = headers.filter(header => header.key.toLowerCase() === 'cache-control');
+  if (!controls.length) continue;
+  assert.match(source, /^\/assets\/(?:[\w-]+\/)*[\w-]+\.[\w-]+$/);
+  assert.ok(statSync(join(root, source)).isFile(), source);
+  assert.ok(!cache.has(source), 'Duplicate cache rule for ' + source);
+  assert.equal(controls.length, 1, source);
+  assert.equal(controls[0].value, oneDay, source);
+  cache.add(source);
 }
-assert.ok(cache.size, 'Expected asset cache rules');
-assert.equal(config.headers.length, cache.size);
-for (const [path, value] of cache) {
-  const rule = config.headers.find(entry => entry.source === path);
-  assert.deepEqual(rule, { source: path, headers: [{ key: 'Cache-Control', value }] }, path);
-}
+assert.equal(cache.size, 10, 'Review the one-day asset list if the cache policy changes');
 assert.deepEqual(config.redirects, [
   { source: '/:path(.*)', has: [{ type: 'host', value: www }], destination: primary + '/:path', statusCode: 301 },
   ...pages.slice(1).map(path => ({ source: path.slice(0, -1), destination: path, statusCode: 301 }))
@@ -36,6 +32,9 @@ console.log('Verified ' + cache.size + ' cache rules and the www and Sterling re
 async function request(url, status) {
   const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
   assert.equal(res.status, status, url + ' returned HTTP ' + res.status);
+  if ([new URL(primary).hostname, www].includes(new URL(url).hostname)) {
+    assert.ok(res.headers.has('x-vercel-id'), url + ' has no Vercel response ID');
+  }
   return res;
 }
 
@@ -52,7 +51,7 @@ async function checkFile(origin, path) {
   const actual = Buffer.from(await res.arrayBuffer());
   assert.ok(expected.equals(actual), path + ' differs from the checkout');
   const control = res.headers.get('cache-control') || '';
-  const expectedControl = cache.get(path) || 'public, max-age=0, must-revalidate';
+  const expectedControl = cache.has(path) ? oneDay : 'public, max-age=0, must-revalidate';
   assert.equal(control.replaceAll(' ', ''), expectedControl.replaceAll(' ', ''), path + ' cache');
   if (file.endsWith('.html')) assert.match(res.headers.get('content-type'), /^text\/html\b/i, path);
 }
