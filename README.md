@@ -1,7 +1,7 @@
 # daedalusdatalabs.com
 
-Static website for Daedalus Data Labs. Serve the repository root locally with
-`python3 -m http.server 8080`. Netlify serves the root. Vercel checks the routing configuration
+Vercel hosts the Daedalus Data Labs website and Sterling's public pages. Serve the repository
+root locally with `python3 -m http.server 8080`. The Vercel build checks the routing configuration
 and copies the HTML, icons, assets and Sterling pages to `dist/` without changing their contents.
 
 ## Layout and assets
@@ -44,10 +44,9 @@ Firefox touch tablets can reuse one sheet from local storage. A cache-only read 
 load saves it in `daedalus-emblem`. The URL (including density) and UTC day must match.
 If storage is blocked or decoding fails, CSS falls back to the original URL.
 
-Netlify uses `_headers` and Vercel uses `vercel.json` to let browsers reuse selected styles,
-scripts, fonts and artwork for one day. Keep the two lists in sync. HTML revalidates on each
-visit. When changing a cached asset, bump its version in every URL that references it,
-including those on the Sterling pages for shared files.
+`vercel.json` sets a one-day browser cache for selected styles, scripts, fonts and artwork.
+HTML revalidates on each visit. When changing a cached asset, bump its version in every URL
+that references it, including those on the Sterling pages for shared files.
 
 ## Verify a deployment
 
@@ -67,18 +66,15 @@ query string. The primary domain check also verifies that `www` redirects to the
 on the root domain. Use the public Vercel project URL for the comparison when branch
 previews require a Vercel login.
 
-### Switching hosts
+### Production and recovery
 
-1. Check both deployments at the same revision. Record the current root A and `www` CNAME
-   answers and keep the working Netlify deployment and both domain bindings available.
-2. When ready to move traffic, add the root and `www` to this site's Vercel project. Keep
-   the root canonical. Use the project's current DNS instructions for those two hosts only.
-   Preserve the nameservers, Meridian subdomain and all mail and verification records.
-3. Repeat the domain check over HTTPS, verify HTTP upgrades and watch the next Sterling
-   monitoring cycle. If TLS, content or redirects fail, restore the saved A and CNAME
-   values and repeat the checks once DNS refreshes.
-4. Keep Netlify available until the rollback window closes and the team has checked its
-   other projects, forms and services.
+The root domain and `www` point to the Vercel project. The live check requires a Vercel
+response ID on both hosts so a stale DNS answer cannot pass just by serving identical files.
+For a bad release, roll back to the previous working deployment in Vercel, check out that
+revision and repeat the live checks. Leave DNS, mail records and Meridian unchanged.
+
+`netlify.toml` skips automatic Git builds on the legacy connection. Vercel builds and
+previews run independently. Build hooks and manual Netlify deploys bypass the Git skip rule.
 
 ## Browser checks
 
